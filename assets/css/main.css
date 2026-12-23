@@ -89,9 +89,9 @@ h6 {
   font-family: var(--heading-font);
 }
 
-/* PHP Email Form Messages
+/* Booking Form Messages
 ------------------------------*/
-.php-email-form .error-message {
+.booking-form .error-message {
   display: none;
   background: #df1529;
   color: #ffffff;
@@ -101,7 +101,7 @@ h6 {
   font-weight: 600;
 }
 
-.php-email-form .sent-message {
+.booking-form .sent-message {
   display: none;
   color: #ffffff;
   background: #059652;
@@ -111,7 +111,7 @@ h6 {
   font-weight: 600;
 }
 
-.php-email-form .loading {
+.booking-form .loading {
   display: none;
   background: var(--surface-color);
   text-align: center;
@@ -119,7 +119,7 @@ h6 {
   margin-bottom: 24px;
 }
 
-.php-email-form .loading:before {
+.booking-form .loading:before {
   content: "";
   display: inline-block;
   border-radius: 50%;
@@ -128,10 +128,10 @@ h6 {
   margin: 0 10px -6px 0;
   border: 3px solid var(--accent-color);
   border-top-color: var(--surface-color);
-  animation: php-email-form-loading 1s linear infinite;
+  animation: booking-form-loading 1s linear infinite;
 }
 
-@keyframes php-email-form-loading {
+@keyframes booking-form-loading {
   0% {
     transform: rotate(0deg);
   }
@@ -2730,7 +2730,7 @@ section,
   margin-bottom: 0;
 }
 
-.contact .contact-form-card .php-email-form .form-control {
+.contact .contact-form-card .booking-form .form-control {
   height: 52px;
   padding: 16px 20px;
   border-radius: 16px;
@@ -2741,25 +2741,25 @@ section,
   transition: all 0.3s ease;
 }
 
-.contact .contact-form-card .php-email-form .form-control:focus {
+.contact .contact-form-card .booking-form .form-control:focus {
   border-color: var(--accent-color);
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent-color), transparent 90%);
   background-color: var(--surface-color);
   outline: none;
 }
 
-.contact .contact-form-card .php-email-form .form-control::placeholder {
+.contact .contact-form-card .booking-form .form-control::placeholder {
   color: color-mix(in srgb, var(--default-color), transparent 50%);
   font-weight: 400;
 }
 
-.contact .contact-form-card .php-email-form textarea.form-control {
+.contact .contact-form-card .booking-form textarea.form-control {
   height: 100px;
   resize: vertical;
   font-family: inherit;
 }
 
-.contact .contact-form-card .php-email-form .submit-btn {
+.contact .contact-form-card .booking-form .submit-btn {
   width: 100%;
   background: linear-gradient(135deg, var(--accent-color), color-mix(in srgb, var(--accent-color), #6366f1 30%));
   color: var(--contrast-color);
@@ -2777,7 +2777,7 @@ section,
   overflow: hidden;
 }
 
-.contact .contact-form-card .php-email-form .submit-btn:before {
+.contact .contact-form-card .booking-form .submit-btn:before {
   content: "";
   position: absolute;
   top: 0;
@@ -2788,26 +2788,26 @@ section,
   transition: left 0.6s ease;
 }
 
-.contact .contact-form-card .php-email-form .submit-btn:hover {
+.contact .contact-form-card .booking-form .submit-btn:hover {
   transform: translateY(-2px);
   box-shadow: 0 12px 35px color-mix(in srgb, var(--accent-color), transparent 75%);
 }
 
-.contact .contact-form-card .php-email-form .submit-btn:hover:before {
+.contact .contact-form-card .booking-form .submit-btn:hover:before {
   left: 100%;
 }
 
-.contact .contact-form-card .php-email-form .submit-btn:hover i {
+.contact .contact-form-card .booking-form .submit-btn:hover i {
   transform: translateX(3px);
 }
 
-.contact .contact-form-card .php-email-form .submit-btn span,
-.contact .contact-form-card .php-email-form .submit-btn i {
+.contact .contact-form-card .booking-form .submit-btn span,
+.contact .contact-form-card .booking-form .submit-btn i {
   position: relative;
   z-index: 1;
 }
 
-.contact .contact-form-card .php-email-form .submit-btn i {
+.contact .contact-form-card .booking-form .submit-btn i {
   font-size: 16px;
   transition: transform 0.3s ease;
 }
@@ -4376,7 +4376,7 @@ section,
   color-scheme: dark;
 }
 
-.contact .contact-form-card .php-email-form select.form-control {
+.contact .contact-form-card .booking-form select.form-control {
   height: 52px;
   padding-top: 0;
   padding-bottom: 0;
@@ -4405,7 +4405,7 @@ section,
   color: color-mix(in srgb, var(--default-color), transparent 30%);
 }
 
-.contact .contact-form-card .php-email-form input.form-control {
+.contact .contact-form-card .booking-form input.form-control {
   padding-top: 0;
   padding-bottom: 0;
 }

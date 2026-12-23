@@ -29,9 +29,9 @@ h6 {
   font-family: var(--heading-font);
 }
 
-/* PHP Email Form Messages
+/* Booking Form Messages
 ------------------------------*/
-.php-email-form {
+.booking-form {
   .error-message {
     display: none;
     background: #df1529;
@@ -68,12 +68,12 @@ h6 {
       margin: 0 10px -6px 0;
       border: 3px solid var(--accent-color);
       border-top-color: var(--surface-color);
-      animation: php-email-form-loading 1s linear infinite;
+      animation: booking-form-loading 1s linear infinite;
     }
   }
 }
 
-@keyframes php-email-form-loading {
+@keyframes booking-form-loading {
   0% {
     transform: rotate(0deg);
   }

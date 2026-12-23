@@ -59,7 +59,7 @@
       }
     }
 
-    .php-email-form {
+    .booking-form {
       .form-control {
         height: 52px;
         padding: 16px 20px;
@@ -362,7 +362,7 @@
   color-scheme: dark;
 }
 
-.contact .contact-form-card .php-email-form select.form-control {
+.contact .contact-form-card .booking-form select.form-control {
   height: 52px;
   padding-top: 0;
   padding-bottom: 0;
@@ -391,7 +391,7 @@
   color: color-mix(in srgb, var(--default-color), transparent 30%);
 }
 
-.contact .contact-form-card .php-email-form input.form-control {
+.contact .contact-form-card .booking-form input.form-control {
   padding-top: 0;
   padding-bottom: 0;
 }
