@@ -123,3 +123,17 @@
     font-size: 13px;
   }
 }
+
+.footer .btn-primary {
+  background-color: var(--accent-color);
+  border-color: var(--accent-color);
+  color: var(--contrast-color);
+  padding: 0.6rem 1.75rem;
+  border-radius: 50px;
+  font-weight: 600;
+}
+
+.footer .btn-primary:hover {
+  background-color: color-mix(in srgb, var(--accent-color), black 10%);
+  border-color: color-mix(in srgb, var(--accent-color), black 10%);
+}
