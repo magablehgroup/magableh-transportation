@@ -1793,6 +1793,8 @@ section,
   text-align: center;
   transition: all 0.3s ease;
   height: 100%;
+  display: flex;
+  flex-direction: column;
   border: 1px solid color-mix(in srgb, var(--accent-color), transparent 90%);
 }
 
@@ -1845,6 +1847,7 @@ section,
 }
 
 .why-us .feature-card .feature-stats {
+  margin-top: auto;
   padding-top: 20px;
   border-top: 1px solid color-mix(in srgb, var(--default-color), transparent 90%);
 }
