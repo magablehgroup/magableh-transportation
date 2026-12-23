@@ -81,7 +81,10 @@
       score.querySelector(".reviews-stars").textContent = stars(place.rating);
       score.querySelector(".reviews-count").textContent =
         place.userRatingCount + " Google review" + (place.userRatingCount === 1 ? "" : "s");
-      score.hidden = false;
+      const heroValue = document.querySelector(".hero-rating-value");
+      if (heroValue) heroValue.textContent = place.rating.toFixed(1);
+      const heroStars = document.querySelector(".hero-rating-stars");
+      if (heroStars) heroStars.textContent = stars(place.rating);
     }
     if (place.googleMapsURI) allLink.href = place.googleMapsURI;
 

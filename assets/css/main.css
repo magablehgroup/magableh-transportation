@@ -4576,3 +4576,21 @@ section,
   font-size: 0.85rem;
   color: color-mix(in srgb, var(--default-color), transparent 40%);
 }
+
+.hero .hero-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 1.5rem;
+  color: var(--default-color);
+}
+
+.hero .hero-rating-stars {
+  color: #fbbc04;
+  font-size: 1.25rem;
+  letter-spacing: 2px;
+}
+
+.hero .hero-rating strong {
+  color: var(--heading-color);
+}

@@ -101,6 +101,10 @@
                     >Call Now</a
                   >
                 </div>
+                <a href="#reviews" class="hero-rating">
+                  <span class="hero-rating-stars" aria-hidden="true">★★★★★</span>
+                  <span><strong class="hero-rating-value">5.0</strong> Google rating</span>
+                </a>
                 <!-- <div class="hero-stats">
                 <div class="stat-item">
                   <span class="stat-number">Airport</span>
@@ -754,10 +758,11 @@
 
         <div class="container" data-aos="fade-up" data-aos-delay="100">
           <div class="reviews-summary">
-            <div class="reviews-score" hidden>
-              <span class="reviews-average"></span>
-              <span class="reviews-stars" aria-hidden="true"></span>
-              <span class="reviews-count"></span>
+            <!-- Shown until the live Google rating loads (see google-reviews.js) -->
+            <div class="reviews-score">
+              <span class="reviews-average">5.0</span>
+              <span class="reviews-stars" aria-hidden="true">★★★★★</span>
+              <span class="reviews-count">Google rating</span>
             </div>
             <div class="reviews-actions">
               <a
