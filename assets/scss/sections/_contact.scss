@@ -373,3 +373,65 @@
   background-position: right 20px center;
   background-size: 14px;
 }
+
+.contact .contact-form-card [hidden] {
+  display: none !important;
+}
+
+.contact .contact-form-card label {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--default-color);
+}
+
+.contact .contact-form-card label span {
+  font-weight: 400;
+  color: color-mix(in srgb, var(--default-color), transparent 30%);
+}
+
+.contact .contact-form-card .php-email-form input.form-control {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.contact .contact-form-card .submit-btn {
+  margin-top: 0.75rem;
+}
+
+.contact .contact-form-card .submit-btn:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.contact .booking-error {
+  margin: 0.5rem 0 1rem;
+  padding: 0.9rem 1.1rem;
+  border-radius: 12px;
+  background: #4a1626;
+  color: #ffffff;
+}
+
+.contact .booking-error a,
+.contact .booking-success a {
+  color: #ffffff;
+  text-decoration: underline;
+  white-space: nowrap;
+}
+
+.contact .booking-success {
+  padding: 1rem 0;
+  text-align: center;
+  outline: none;
+}
+
+.contact .booking-success h4 {
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.contact .booking-success p {
+  max-width: 30rem;
+  margin: 0 auto;
+}
