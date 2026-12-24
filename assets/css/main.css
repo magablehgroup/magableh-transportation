@@ -166,8 +166,10 @@ h6 {
 }
 
 .header .logo img {
-  max-height: 36px;
-  margin-right: 8px;
+  height: 58px;
+  width: auto;
+  max-height: none;
+  margin: 2px 0;
 }
 
 .header .logo h1 {
@@ -504,8 +506,9 @@ h6 {
 }
 
 .footer .footer-about .logo img {
-  max-height: 40px;
-  margin-right: 6px;
+  height: 84px;
+  width: auto;
+  max-height: none;
 }
 
 .footer .footer-about .logo span {
@@ -4844,5 +4847,11 @@ section,
 
   .fleet .fleet-interior-text {
     padding: 1.5rem;
+  }
+}
+
+@media (max-width: 576px) {
+  .header .logo img {
+    height: 46px;
   }
 }
