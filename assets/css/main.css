@@ -4715,42 +4715,42 @@ section,
 
 .fleet .fleet-visual {
   position: relative;
-  height: 220px;
+  height: 280px;
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: 1.5rem;
   overflow: hidden;
   background:
-    radial-gradient(circle at 50% 120%, color-mix(in srgb, var(--accent-color), transparent 45%), transparent 65%),
-    linear-gradient(160deg, #0b0d2b, #05071e);
-}
-
-.fleet .fleet-visual {
-  flex-direction: column;
+    radial-gradient(ellipse 70% 55% at 50% 60%, rgba(190, 188, 255, 0.35), transparent 70%),
+    linear-gradient(180deg, #1c1f4a 0%, #0b0d2b 100%);
 }
 
 .fleet .fleet-year {
-  position: static;
-  font-size: 6.5rem;
-  background: linear-gradient(180deg, var(--heading-color), color-mix(in srgb, var(--accent-color), var(--heading-color) 30%));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-.fleet .fleet-model {
-  margin-top: 0.5rem;
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  z-index: 1;
+  padding: 4px 14px;
+  border-radius: 50px;
   font-size: 0.85rem;
-  font-weight: 600;
-  letter-spacing: 0.35em;
-  text-transform: uppercase;
-  color: color-mix(in srgb, var(--default-color), transparent 30%);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--contrast-color);
+  background: color-mix(in srgb, var(--accent-color), transparent 20%);
 }
 
 .fleet .fleet-visual img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+  position: relative;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 18px 18px rgba(0, 0, 0, 0.55));
+  transition: transform 0.4s ease;
+}
+
+.fleet .fleet-card:hover .fleet-visual img {
+  transform: scale(1.04);
 }
 
 .fleet .fleet-info {
@@ -4765,13 +4765,15 @@ section,
   color: var(--accent-color);
 }
 
-.fleet .fleet-info h3 {
+.fleet .fleet-info h3,
+.fleet .fleet-interior-text h3 {
   font-size: 1.6rem;
   font-weight: 700;
   margin: 0.25rem 0 0.75rem;
 }
 
-.fleet .fleet-info p {
+.fleet .fleet-info p,
+.fleet .fleet-interior-text p {
   color: color-mix(in srgb, var(--default-color), transparent 25%);
 }
 
@@ -4796,8 +4798,51 @@ section,
   font-size: 1.1rem;
 }
 
+.fleet .fleet-interior {
+  margin-top: 2rem;
+  border-radius: 20px;
+  overflow: hidden;
+  background: var(--surface-color);
+  border: 1px solid color-mix(in srgb, var(--accent-color), transparent 80%);
+}
+
+.fleet .fleet-interior img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 280px;
+  object-fit: cover;
+  background: #0b0b0f;
+}
+
+.fleet .fleet-interior-text {
+  padding: 2rem 2.5rem;
+}
+
+.fleet .fleet-interior-text .btn-primary {
+  margin-top: 0.5rem;
+  padding: 12px 30px;
+  border-radius: 50px;
+  background: var(--accent-color);
+  border: 2px solid var(--accent-color);
+  color: var(--contrast-color);
+  font-weight: 500;
+}
+
+.fleet .fleet-interior-text .btn-primary:hover {
+  background: color-mix(in srgb, var(--accent-color), transparent 15%);
+}
+
 @media (max-width: 576px) {
   .fleet .fleet-features {
     grid-template-columns: 1fr;
+  }
+
+  .fleet .fleet-visual {
+    height: 220px;
+  }
+
+  .fleet .fleet-interior-text {
+    padding: 1.5rem;
   }
 }
