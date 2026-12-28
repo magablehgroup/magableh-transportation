@@ -15,7 +15,9 @@ globalThis.fetch = async (url, init = {}) => {
   if (url.includes("geocode")) {
     const addr = decodeURIComponent(url.split("address=")[1].split("&")[0]);
     if (addr.includes("nowhere")) return Response.json({ status: "ZERO_RESULTS", results: [] });
-    return Response.json({ status: "OK", results: [{ formatted_address: addr + ", MA, USA", types: addr.includes("Logan") ? ["airport"] : ["street_address"] }] });
+    const state = addr.includes("Texas") ? "TX" : "MA";
+    return Response.json({ status: "OK", results: [{ formatted_address: addr + ", " + state + ", USA", types: addr.includes("Logan") ? ["airport"] : ["street_address"],
+      address_components: [{ short_name: state, types: ["administrative_area_level_1", "political"] }] }] });
   }
   if (url.includes("computeRoutes")) return Response.json({ routes: [{ distanceMeters: 32186.88, duration: "1500s" }] }); // 20 mi
   if (url.includes("payment-links")) return Response.json({ payment_link: { url: "https://square.link/u/abc", order_id: "ORDER1234567" } });
@@ -50,6 +52,12 @@ test("quote: unknown address gives a clear message", async () => {
   const res = await post("/api/quote", { ...ride, pickup_location: "nowhere land" });
   assert.equal(res.status, 422);
   assert.match((await res.json()).error, /pickup location/);
+});
+
+test("quote: address outside the service area gets no online price", async () => {
+  const res = await post("/api/quote", { ...ride, dropoff_location: "Austin, Texas" });
+  assert.equal(res.status, 422);
+  assert.match((await res.json()).error, /outside our service area/);
 });
 
 test("quote: missing fields are rejected", async () => {

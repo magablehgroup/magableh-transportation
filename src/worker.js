@@ -137,6 +137,9 @@ function short(text) {
   return text.length > 45 ? text.slice(0, 44).trimEnd() + "…" : text;
 }
 
+// Online prices only inside the service area; anything else is quoted by phone.
+const SERVICE_STATES = ["MA", "NH", "VT", "ME", "RI", "CT", "NY"];
+
 async function findPlace(text, what, env) {
   const url =
     "https://maps.googleapis.com/maps/api/geocode/json?components=country:US&address=" +
@@ -146,6 +149,12 @@ async function findPlace(text, what, env) {
     throw new Problem(`We couldn't find the ${what}. Please check the address.`, 422);
   if (data.status !== "OK") throw new Error("Geocoding: " + data.status + " " + (data.error_message || ""));
   const place = data.results[0];
+  const state = place.address_components?.find((c) =>
+    c.types.includes("administrative_area_level_1"))?.short_name;
+  if (!SERVICE_STATES.includes(state))
+    throw new Problem(
+      `The ${what} looks to be outside our service area (New England and New York), or we couldn't find it. ` +
+      "Please check the address, or call (351) 201-2581 for a custom quote.", 422);
   return {
     address: place.formatted_address,
     airport: place.types.includes("airport") || looksLikeAirport(text) || looksLikeAirport(place.formatted_address),
