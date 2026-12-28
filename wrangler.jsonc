@@ -17,5 +17,13 @@
     // Square > developer.squareup.com > your app > Locations. Not a secret.
     "SQUARE_LOCATION_ID": "L36592HSZW9X7"
   },
+  // Test builds of other branches (not the live site): Square test mode,
+  // and no payment location, so a preview can never charge a card.
+  "previews": {
+    "vars": {
+      "SQUARE_ENV": "sandbox",
+      "SQUARE_LOCATION_ID": ""
+    }
+  },
   "observability": { "enabled": true }
 }
