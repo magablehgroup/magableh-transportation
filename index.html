@@ -1106,6 +1106,8 @@
                         type="text"
                         id="rf-pickup_location"
                         name="pickup_location"
+                        autocomplete="off"
+                        data-places
                         class="form-control"
                         placeholder="Full address, or airport and terminal"
                         required
@@ -1117,10 +1119,67 @@
                         type="text"
                         id="rf-dropoff_location"
                         name="dropoff_location"
+                        autocomplete="off"
+                        data-places
                         class="form-control"
                         placeholder="Full address, or airport and terminal"
                         required
                       />
+                    </div>
+                    <div class="col-12 mb-3">
+                      <label for="rf-stops"
+                        >Extra stops on the way
+                        <span>(optional, $15 each)</span></label
+                      >
+                      <select id="rf-stops" name="stops" class="form-control">
+                        <option value="0">No extra stops</option>
+                        <option value="1">1 stop</option>
+                        <option value="2">2 stops</option>
+                        <option value="3">3 stops</option>
+                      </select>
+                    </div>
+                    <div id="stop-fields" class="col-12" hidden>
+                      <div class="row">
+                        <div class="col-md-4 mb-3 stop-field" data-stop="1" hidden>
+                          <label for="rf-stop_1">Stop 1</label>
+                          <input
+                            type="text"
+                            id="rf-stop_1"
+                            name="stop_1"
+                            class="form-control"
+                            placeholder="Address of stop 1"
+                            autocomplete="off"
+                            data-places
+                            required
+                          />
+                        </div>
+                        <div class="col-md-4 mb-3 stop-field" data-stop="2" hidden>
+                          <label for="rf-stop_2">Stop 2</label>
+                          <input
+                            type="text"
+                            id="rf-stop_2"
+                            name="stop_2"
+                            class="form-control"
+                            placeholder="Address of stop 2"
+                            autocomplete="off"
+                            data-places
+                            required
+                          />
+                        </div>
+                        <div class="col-md-4 mb-3 stop-field" data-stop="3" hidden>
+                          <label for="rf-stop_3">Stop 3</label>
+                          <input
+                            type="text"
+                            id="rf-stop_3"
+                            name="stop_3"
+                            class="form-control"
+                            placeholder="Address of stop 3"
+                            autocomplete="off"
+                            data-places
+                            required
+                          />
+                        </div>
+                      </div>
                     </div>
                     <div class="col-md-6 mb-3">
                       <label for="rf-pickup_date">Pickup date</label>
@@ -1173,7 +1232,6 @@
                         <option value="4">4</option>
                         <option value="5">5</option>
                         <option value="6">6</option>
-                        <option value="7">7</option>
                       </select>
                     </div>
                     <div id="hourly-hours" class="col-12" hidden>
@@ -1228,6 +1286,8 @@
                             type="text"
                             id="rf-return_pickup"
                             name="return_pickup"
+                            autocomplete="off"
+                            data-places
                             class="form-control"
                             placeholder="Same as drop-off location"
                           />
@@ -1241,6 +1301,8 @@
                             type="text"
                             id="rf-return_dropoff"
                             name="return_dropoff"
+                            autocomplete="off"
+                            data-places
                             class="form-control"
                             placeholder="Same as pickup location"
                           />
@@ -1387,6 +1449,39 @@
                       Change trip details
                     </button>
                   </div>
+                  <details class="quote-policy">
+                    <summary>
+                      By booking, you agree to our cancellation policy
+                    </summary>
+                    <ul>
+                      <li>24 hours or more before pickup: free.</li>
+                      <li>
+                        4 to 24 hours before pickup: 50% of the quoted price.
+                      </li>
+                      <li>
+                        Less than 4 hours before pickup, or no-show: 100% of
+                        the quoted price.
+                      </li>
+                      <li>
+                        Booked less than 24 hours ahead? You can cancel free
+                        within 30 minutes of our confirmation.
+                      </li>
+                      <li>
+                        Flight delayed or canceled by the airline? No
+                        cancellation fee. Please tell us as soon as you know.
+                      </li>
+                      <li>
+                        If we cancel, including for unsafe weather, you pay
+                        nothing.
+                      </li>
+                    </ul>
+                    <p>
+                      A no-show means we couldn't reach you within 30 minutes
+                      of your pickup time, or within 60 minutes of your flight
+                      landing. To cancel, call or text
+                      <a href="tel:+13512012581">(351) 201-2581</a>.
+                    </p>
+                  </details>
                   <p class="quote-secure">
                     <i class="bi bi-shield-lock" aria-hidden="true"></i>
                     Secure payment by Square. We never see your card number.

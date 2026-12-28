@@ -13,6 +13,7 @@ export const PRICES = {
   hourlyMinimum: 3, // hours
 
   airportFee: 15, // per ride that starts or ends at an airport
+  extraStop: 15, // each extra stop on the way (up to 3)
 
   // Extras, charged once per booking. The names must match the option values
   // of "Special requests and travel equipment" in index.html.
@@ -41,7 +42,7 @@ export const NOTES = [
  * legs: [{ label, from, to, date, time, miles, minutes, airport }]
  *   label   "Ride" or "Return ride"
  *   airport true when the leg starts or ends at an airport
- * booking: { trip, hours, equipment, other_request }
+ * booking: { trip, hours, stops, equipment, other_request }
  * Returns { lines: [{ label, amount }], total, notes } with amounts in cents.
  */
 export function priceRide(legs, booking, prices = PRICES) {
@@ -73,6 +74,10 @@ export function priceRide(legs, booking, prices = PRICES) {
       add(`Weekend rate, +${pct(prices.weekendRate)}`, fare * prices.weekendRate, true);
     if (leg.airport) add("Airport fee", prices.airportFee, false);
   }
+
+  const stops = Number(booking.stops) || 0;
+  if (stops > 0)
+    add(stops === 1 ? "Extra stop" : `Extra stops (${stops})`, stops * prices.extraStop, false);
 
   const extra = prices.extras[booking.equipment];
   if (extra !== undefined) add(extraLabel(booking.equipment), extra, false);

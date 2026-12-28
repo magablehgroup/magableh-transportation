@@ -7,6 +7,7 @@
  * Without online payment the ride is sent straight to the Google Form, as before.
  */
 import { FORM_URL, googleFormAnswers } from "./ride-answers.js";
+import { addressSuggestions } from "./address-suggest.js";
 
 const form = document.querySelector("#ride-form");
 if (form) start();
@@ -56,6 +57,13 @@ function start() {
     toggle("#bike-count", equipment === "Bicycle Rack");
     toggle("#ski-count", equipment === "Ski & Snowboard Rack");
     toggle("#other-request", equipment === "other");
+    const stops = Number(value("stops")) || 0;
+    toggle("#stop-fields", stops > 0);
+    form.querySelectorAll(".stop-field").forEach((el) => {
+      const on = Number(el.dataset.stop) <= stops;
+      el.hidden = !on;
+      el.querySelectorAll("input").forEach((i) => (i.disabled = !on));
+    });
     field("return_date").min = value("pickup_date") || field("pickup_date").min;
     form.querySelector('label[for="rf-dropoff_location"]').textContent =
       value("trip") === "Hourly" ? "Final drop-off location" : "Drop-off location";
@@ -243,6 +251,8 @@ function start() {
     .then((f) => {
       features = f;
       if (f.quotes) {
+        addressSuggestions(form);
+        refresh(); // hide the new place fields of hidden questions
         submitLabel = "See My Price";
         buttonText.textContent = submitLabel;
         intro.textContent =

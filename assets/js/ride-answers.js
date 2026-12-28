@@ -30,9 +30,11 @@ export function googleFormAnswers(ride) {
   // The Google Form has no hourly option, so an hourly booking is sent as a
   // one-way trip with the hours written next to the drop-off location.
   const hourly = ride.trip === "Hourly";
-  const dropoff = hourly
-    ? `${ride.dropoff_location} (Hourly service: ${ride.hours} hours)`
-    : ride.dropoff_location;
+  const stops = [ride.stop_1, ride.stop_2, ride.stop_3].filter(Boolean);
+  // The Google Form has no questions for these, so they go with the drop-off.
+  let dropoff = ride.dropoff_location;
+  if (stops.length) dropoff += ` (Stops on the way: ${stops.join("; ")})`;
+  if (hourly) dropoff += ` (Hourly service: ${ride.hours} hours)`;
 
   // Google Forms only keeps answers from the pages listed in pageHistory.
   const pages = [0];

@@ -4544,6 +4544,99 @@ section,
   color: color-mix(in srgb, var(--default-color), transparent 35%);
 }
 
+.contact .places-wrap {
+  position: relative;
+}
+
+.contact .places-wrap.is-confirmed .form-control {
+  padding-right: 2.4rem;
+}
+
+.contact .places-check {
+  display: none;
+  position: absolute;
+  right: 0.85rem;
+  bottom: 0.8rem;
+  color: #34c38f;
+  font-size: 1.05rem;
+  pointer-events: none;
+}
+
+.contact .places-wrap.is-confirmed .places-check {
+  display: block;
+}
+
+.contact .places-list {
+  position: absolute;
+  z-index: 20;
+  left: 0;
+  right: 0;
+  top: 100%;
+  margin: 4px 0 0;
+  padding: 0.35rem 0;
+  list-style: none;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #1a1d33;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+}
+
+.contact .places-list [role="option"] {
+  display: flex;
+  flex-direction: column;
+  padding: 0.55rem 0.9rem;
+  cursor: pointer;
+  line-height: 1.3;
+}
+
+.contact .places-list [role="option"] strong {
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.contact .places-list [role="option"] small {
+  color: #5d6175;
+  font-size: 0.8rem;
+}
+
+.contact .places-list [role="option"]:hover,
+.contact .places-list [role="option"].active {
+  background: #eef0fb;
+}
+
+.contact .places-list .places-credit {
+  padding: 0.35rem 0.9rem 0.15rem;
+  text-align: right;
+  font-size: 0.7rem;
+  color: #8a8ea3;
+}
+
+.contact .ride-quote .quote-policy {
+  margin-top: 1.25rem;
+  font-size: 0.88rem;
+  color: color-mix(in srgb, var(--default-color), transparent 20%);
+}
+
+.contact .ride-quote .quote-policy summary {
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.contact .ride-quote .quote-policy ul {
+  margin: 0.6rem 0 0.5rem;
+  padding-left: 1.2rem;
+}
+
+.contact .ride-quote .quote-policy li {
+  margin-bottom: 0.25rem;
+}
+
+.contact .ride-quote .quote-policy a {
+  color: inherit;
+  text-decoration: underline;
+}
+
 /*--------------------------------------------------------------
 # Reviews Section
 --------------------------------------------------------------*/

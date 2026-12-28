@@ -6,11 +6,12 @@
  *   POST /api/quote     the price of a ride, from Google Maps distances
  *   POST /api/checkout  a Square payment page for that price
  *   POST /api/confirm   after payment: checks Square, sends the Google Form
+ *   POST /api/places    address suggestions while the customer types
  *
  * Secrets, in Cloudflare > Workers > magableh-transportation > Settings >
  * Variables and Secrets (add each as type "Secret"). The Square location is
  * in wrangler.jsonc.
- *   GOOGLE_MAPS_API_KEY   Geocoding API and Routes API turned on
+ *   GOOGLE_MAPS_API_KEY   Geocoding API, Routes API and Places API (New) turned on
  *   SQUARE_ACCESS_TOKEN   from developer.squareup.com > your app > Credentials
  * Without the Google key the form works as before, with no price shown.
  * Without the Square settings customers see their price and book without paying.
@@ -29,6 +30,7 @@ export default {
       if (route === "GET /api/config") return json(config(env));
       if (route === "POST /api/quote") return json(await quote(await readRide(request), env));
       if (route === "POST /api/checkout") return json(await checkout(await readRide(request), env, url));
+      if (route === "POST /api/places") return json(await places(request, env));
       if (route === "POST /api/confirm") return json(await confirm(await request.json(), env));
       return json({ error: "Not found" }, 404);
     } catch (e) {
@@ -63,11 +65,17 @@ function config(env) {
 
 // ---------------------------------------------------------------- the ride
 
+const ADDRESSES = [
+  "pickup_location", "dropoff_location", "return_pickup", "return_dropoff",
+  "stop_1", "stop_2", "stop_3",
+];
 const FIELDS = [
   "name", "phone", "email", "pickup_location", "dropoff_location", "trip", "hours",
   "pickup_date", "pickup_time", "return_date", "return_time", "return_pickup",
   "return_dropoff", "passengers", "service_type", "equipment", "other_request",
-  "ski_count", "bike_count",
+  "ski_count", "bike_count", "stops", "stop_1", "stop_2", "stop_3",
+  // Google place IDs of the addresses picked from the suggestions.
+  ...ADDRESSES.map((f) => f + "_place"),
 ];
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const TIME = /^\d{2}:\d{2}$/;
@@ -91,6 +99,13 @@ async function readRide(request) {
   need(DATE.test(ride.pickup_date) && TIME.test(ride.pickup_time), "Please choose a pickup date and time.");
   if (ride.trip === "Round Trip")
     need(DATE.test(ride.return_date) && TIME.test(ride.return_time), "Please choose a return date and time.");
+  const stops = Number(ride.stops || 0);
+  need(Number.isInteger(stops) && stops >= 0 && stops <= 3, "Please choose up to 3 extra stops.");
+  ride.stops = String(stops);
+  for (let i = 1; i <= 3; i++) {
+    if (i > stops) ride["stop_" + i] = ride["stop_" + i + "_place"] = "";
+    else need(ride["stop_" + i], `Please fill in the address of stop ${i}.`);
+  }
   if (ride.trip === "Hourly") {
     const h = Number(ride.hours);
     need(Number.isInteger(h) && h >= 1 && h <= 24, "Please choose how many hours you need.");
@@ -104,8 +119,11 @@ async function quote(ride, env) {
   if (!env.GOOGLE_MAPS_API_KEY) throw new Problem("Online prices are not available yet.", 503);
 
   const legs = [];
-  const pickup = await findPlace(ride.pickup_location, "pickup location", env);
-  const dropoff = await findPlace(ride.dropoff_location, "drop-off location", env);
+  const find = (field, what) => findPlace(ride[field], what, env, ride[field + "_place"]);
+  const pickup = await find("pickup_location", "pickup location");
+  const dropoff = await find("dropoff_location", "drop-off location");
+  const stops = [];
+  for (let i = 1; i <= Number(ride.stops); i++) stops.push(await find("stop_" + i, `address of stop ${i}`));
 
   if (ride.trip === "Hourly") {
     legs.push({
@@ -114,23 +132,23 @@ async function quote(ride, env) {
     });
   } else {
     legs.push(await leg("Ride", ride.pickup_location, ride.dropoff_location, pickup, dropoff,
-      ride.pickup_date, ride.pickup_time, env));
+      ride.pickup_date, ride.pickup_time, env, stops));
     if (ride.trip === "Round Trip") {
       const fromText = ride.return_pickup || ride.dropoff_location;
       const toText = ride.return_dropoff || ride.pickup_location;
-      const from = ride.return_pickup ? await findPlace(fromText, "return pickup location", env) : dropoff;
-      const to = ride.return_dropoff ? await findPlace(toText, "return drop-off location", env) : pickup;
+      const from = ride.return_pickup ? await find("return_pickup", "return pickup location") : dropoff;
+      const to = ride.return_dropoff ? await find("return_dropoff", "return drop-off location") : pickup;
       legs.push(await leg("Return ride", fromText, toText, from, to, ride.return_date, ride.return_time, env));
     }
   }
   return priceRide(legs, ride);
 }
 
-async function leg(label, fromText, toText, from, to, date, time, env) {
-  const { miles, minutes } = await drive(from.address, to.address, env);
+async function leg(label, fromText, toText, from, to, date, time, env, stops = []) {
+  const { miles, minutes } = await drive(from, to, env, stops);
   return {
     label, from: short(fromText), to: short(toText), date, time, miles, minutes,
-    airport: from.airport || to.airport,
+    airport: from.airport || to.airport || stops.some((s) => s.airport),
   };
 }
 
@@ -141,10 +159,12 @@ function short(text) {
 // Online prices only inside the service area; anything else is quoted by phone.
 const SERVICE_STATES = ["MA", "NH", "VT", "ME", "RI", "CT", "NY"];
 
-async function findPlace(text, what, env) {
-  const url =
-    "https://maps.googleapis.com/maps/api/geocode/json?components=country:US&address=" +
-    encodeURIComponent(text) + "&key=" + env.GOOGLE_MAPS_API_KEY;
+async function findPlace(text, what, env, placeId) {
+  // A place picked from the suggestions is looked up exactly by its ID.
+  const where = /^[\w-]{10,300}$/.test(placeId || "")
+    ? "place_id=" + placeId
+    : "components=country:US&address=" + encodeURIComponent(text);
+  const url = "https://maps.googleapis.com/maps/api/geocode/json?" + where + "&key=" + env.GOOGLE_MAPS_API_KEY;
   const data = await (await fetch(url)).json();
   if (data.status === "ZERO_RESULTS" || !data.results?.length)
     throw new Problem(`We couldn't find the ${what}. Please check the address.`, 422);
@@ -158,11 +178,14 @@ async function findPlace(text, what, env) {
       "Please check the address, or call (351) 201-2581 for a custom quote.", 422);
   return {
     address: place.formatted_address,
+    placeId: place.place_id,
     airport: place.types.includes("airport") || looksLikeAirport(text) || looksLikeAirport(place.formatted_address),
   };
 }
 
-async function drive(from, to, env) {
+const waypoint = (p) => (p.placeId ? { placeId: p.placeId } : { address: p.address });
+
+async function drive(from, to, env, stops = []) {
   const res = await fetch("https://routes.googleapis.com/directions/v2:computeRoutes", {
     method: "POST",
     headers: {
@@ -171,8 +194,9 @@ async function drive(from, to, env) {
       "X-Goog-FieldMask": "routes.distanceMeters,routes.duration",
     },
     body: JSON.stringify({
-      origin: { address: from },
-      destination: { address: to },
+      origin: waypoint(from),
+      destination: waypoint(to),
+      ...(stops.length && { intermediates: stops.map(waypoint) }),
       travelMode: "DRIVE",
       routingPreference: "TRAFFIC_UNAWARE",
     }),
@@ -184,6 +208,58 @@ async function drive(from, to, env) {
   return {
     miles: (route.distanceMeters || 0) / 1609.344,
     minutes: Math.round(parseInt(route.duration, 10) / 60),
+  };
+}
+
+// ---------------------------------------------------------------- address suggestions
+
+// New England and New York, so suggestions stay inside the service area.
+const SERVICE_AREA = { low: { latitude: 40.4, longitude: -80.0 }, high: { latitude: 47.5, longitude: -66.9 } };
+
+async function places(request, env) {
+  if (!env.GOOGLE_MAPS_API_KEY) throw new Problem("Address suggestions are not available.", 503);
+  // Only the website itself may ask, so others can't use up the Google quota.
+  const origin = request.headers.get("origin");
+  if (origin && origin !== new URL(request.url).origin) throw new Problem("Not allowed.", 403);
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    throw new Problem("Bad request.");
+  }
+  const input = String(body.input || "").trim().slice(0, 120);
+  if (input.length < 3) return { suggestions: [] };
+  const session = /^[\w-]{8,64}$/.test(body.session || "") ? body.session : undefined;
+
+  const res = await fetch("https://places.googleapis.com/v1/places:autocomplete", {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      "X-Goog-Api-Key": env.GOOGLE_MAPS_API_KEY,
+      "X-Goog-FieldMask":
+        "suggestions.placePrediction.placeId,suggestions.placePrediction.text.text," +
+        "suggestions.placePrediction.structuredFormat",
+    },
+    body: JSON.stringify({
+      input,
+      sessionToken: session,
+      includedRegionCodes: ["us"],
+      locationRestriction: { rectangle: SERVICE_AREA },
+    }),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error("Places: " + JSON.stringify(data.error || data));
+  return {
+    suggestions: (data.suggestions || [])
+      .map((s) => s.placePrediction)
+      .filter(Boolean)
+      .slice(0, 5)
+      .map((p) => ({
+        id: p.placeId,
+        text: p.text?.text || "",
+        main: p.structuredFormat?.mainText?.text || p.text?.text || "",
+        secondary: p.structuredFormat?.secondaryText?.text || "",
+      })),
   };
 }
 

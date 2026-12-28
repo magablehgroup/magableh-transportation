@@ -12,6 +12,14 @@ globalThis.caches = { default: {
 let squareOrder;
 globalThis.fetch = async (url, init = {}) => {
   url = String(url); calls.push({ url, init });
+  if (url.includes("places:autocomplete")) return Response.json({ suggestions: [
+    { placePrediction: { placeId: "ChIJLogan000", text: { text: "Logan International Airport, Boston, MA, USA" },
+      structuredFormat: { mainText: { text: "Logan International Airport" }, secondaryText: { text: "Boston, MA, USA" } } } }] });
+  if (url.includes("geocode") && url.includes("place_id=")) {
+    const id = url.split("place_id=")[1].split("&")[0];
+    return Response.json({ status: "OK", results: [{ formatted_address: "Logan International Airport, Boston, MA, USA", place_id: id, types: ["airport"],
+      address_components: [{ short_name: "MA", types: ["administrative_area_level_1"] }] }] });
+  }
   if (url.includes("geocode")) {
     const addr = decodeURIComponent(url.split("address=")[1].split("&")[0]);
     if (addr.includes("nowhere")) return Response.json({ status: "ZERO_RESULTS", results: [] });
@@ -114,4 +122,45 @@ test("hourly bookings are sent as one-way with the hours noted", async () => {
   const a = googleFormAnswers({ ...ride, trip: "Hourly", hours: "4" });
   assert.equal(a.get("entry.1879706732"), "One-Way Trip");
   assert.match(a.get("entry.608917184"), /Hourly service: 4 hours/);
+});
+
+test("address suggestions come back short and simple", async () => {
+  const r = await worker.fetch(new Request("https://magablehtransportation.com/api/places", {
+    method: "POST", headers: { origin: "https://magablehtransportation.com" },
+    body: JSON.stringify({ input: "logan", session: "abcdef12-3456" }) }), env);
+  const { suggestions } = await r.json();
+  assert.deepEqual(suggestions[0], { id: "ChIJLogan000", text: "Logan International Airport, Boston, MA, USA",
+    main: "Logan International Airport", secondary: "Boston, MA, USA" });
+  const sent = JSON.parse(calls.find((c) => c.url.includes("autocomplete")).init.body);
+  assert.ok(sent.locationRestriction.rectangle);
+});
+
+test("address suggestions refuse other websites", async () => {
+  const r = await worker.fetch(new Request("https://magablehtransportation.com/api/places", {
+    method: "POST", headers: { origin: "https://example.com" }, body: JSON.stringify({ input: "logan" }) }), env);
+  assert.equal(r.status, 403);
+});
+
+test("a picked place is looked up by its ID and routed by it", async () => {
+  const q = await (await post("/api/quote", { ...ride, dropoff_location: "Logan International Airport, Boston, MA, USA",
+    dropoff_location_place: "ChIJLogan000" })).json();
+  assert.ok(calls.some((c) => c.url.includes("place_id=ChIJLogan000")));
+  const route = JSON.parse(calls.find((c) => c.url.includes("computeRoutes")).init.body);
+  assert.deepEqual(route.destination, { placeId: "ChIJLogan000" });
+  assert.ok(q.lines.some((l) => l.label === "Airport fee"));
+});
+
+test("extra stops are routed, priced and sent to the Google Form", async () => {
+  const q = await (await post("/api/quote", { ...ride, stops: "2", stop_1: "5 Elm St Boston", stop_2: "9 Oak St Boston", stop_3: "ignored" })).json();
+  const route = JSON.parse(calls.find((c) => c.url.includes("computeRoutes")).init.body);
+  assert.equal(route.intermediates.length, 2);
+  assert.ok(q.lines.some((l) => l.label === "Extra stops (2)" && l.amount === 3000));
+  const { googleFormAnswers } = await import("../assets/js/ride-answers.js");
+  assert.match(googleFormAnswers({ ...ride, stop_1: "5 Elm St", stop_2: "9 Oak St" }).get("entry.608917184"),
+    /Logan Airport \(Stops on the way: 5 Elm St; 9 Oak St\)/);
+});
+
+test("a missing stop address is rejected", async () => {
+  const r = await post("/api/quote", { ...ride, stops: "1" });
+  assert.equal(r.status, 400);
 });
