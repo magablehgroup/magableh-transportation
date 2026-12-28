@@ -2766,7 +2766,8 @@ section,
   font-family: inherit;
 }
 
-.contact .contact-form-card .booking-form .submit-btn {
+.contact .contact-form-card .booking-form .submit-btn,
+.contact .contact-form-card .ride-quote .submit-btn {
   width: 100%;
   background: linear-gradient(135deg, var(--accent-color), color-mix(in srgb, var(--accent-color), #6366f1 30%));
   color: var(--contrast-color);
@@ -2784,7 +2785,8 @@ section,
   overflow: hidden;
 }
 
-.contact .contact-form-card .booking-form .submit-btn:before {
+.contact .contact-form-card .booking-form .submit-btn:before,
+.contact .contact-form-card .ride-quote .submit-btn:before {
   content: "";
   position: absolute;
   top: 0;
@@ -2795,26 +2797,32 @@ section,
   transition: left 0.6s ease;
 }
 
-.contact .contact-form-card .booking-form .submit-btn:hover {
+.contact .contact-form-card .booking-form .submit-btn:hover,
+.contact .contact-form-card .ride-quote .submit-btn:hover {
   transform: translateY(-2px);
   box-shadow: 0 12px 35px color-mix(in srgb, var(--accent-color), transparent 75%);
 }
 
-.contact .contact-form-card .booking-form .submit-btn:hover:before {
+.contact .contact-form-card .booking-form .submit-btn:hover:before,
+.contact .contact-form-card .ride-quote .submit-btn:hover:before {
   left: 100%;
 }
 
-.contact .contact-form-card .booking-form .submit-btn:hover i {
+.contact .contact-form-card .booking-form .submit-btn:hover i,
+.contact .contact-form-card .ride-quote .submit-btn:hover i {
   transform: translateX(3px);
 }
 
 .contact .contact-form-card .booking-form .submit-btn span,
-.contact .contact-form-card .booking-form .submit-btn i {
+.contact .contact-form-card .booking-form .submit-btn i,
+.contact .contact-form-card .ride-quote .submit-btn span,
+.contact .contact-form-card .ride-quote .submit-btn i {
   position: relative;
   z-index: 1;
 }
 
-.contact .contact-form-card .booking-form .submit-btn i {
+.contact .contact-form-card .booking-form .submit-btn i,
+.contact .contact-form-card .ride-quote .submit-btn i {
   font-size: 16px;
   transition: transform 0.3s ease;
 }
@@ -4455,6 +4463,85 @@ section,
 .contact .booking-success p {
   max-width: 30rem;
   margin: 0 auto;
+}
+
+.contact .ride-quote,
+.contact .booking-success,
+.contact .booking-form {
+  scroll-margin-top: 120px;
+}
+
+.contact .ride-quote {
+  outline: none;
+}
+
+.contact .ride-quote h4 {
+  font-size: 1.4rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
+}
+
+.contact .ride-quote .quote-lines,
+.contact .ride-quote .quote-notes {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.contact .ride-quote .quote-lines li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.65rem 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--default-color), transparent 88%);
+}
+
+.contact .ride-quote .quote-lines li span:last-child {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.contact .ride-quote .quote-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 1rem 0 0.5rem;
+  font-size: 1.15rem;
+}
+
+.contact .ride-quote .quote-total strong {
+  font-size: 1.8rem;
+  color: var(--heading-color);
+  font-variant-numeric: tabular-nums;
+}
+
+.contact .ride-quote .quote-notes li {
+  font-size: 0.9rem;
+  color: color-mix(in srgb, var(--default-color), transparent 30%);
+  margin-bottom: 0.25rem;
+}
+
+.contact .ride-quote .quote-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.contact .ride-quote .quote-edit {
+  background: none;
+  border: none;
+  color: color-mix(in srgb, var(--default-color), transparent 20%);
+  text-decoration: underline;
+  padding: 0.25rem;
+}
+
+.contact .ride-quote .quote-secure {
+  margin: 1rem 0 0;
+  text-align: center;
+  font-size: 0.85rem;
+  color: color-mix(in srgb, var(--default-color), transparent 35%);
 }
 
 /*--------------------------------------------------------------

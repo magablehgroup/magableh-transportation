@@ -1,0 +1,99 @@
+import { test, beforeEach } from "node:test";
+import assert from "node:assert/strict";
+import worker from "../src/worker.js";
+
+const calls = [];
+const cacheStore = new Map();
+globalThis.caches = { default: {
+  match: async (r) => cacheStore.get(r.url),
+  put: async (r, res) => cacheStore.set(r.url, res),
+} };
+
+let squareOrder;
+globalThis.fetch = async (url, init = {}) => {
+  url = String(url); calls.push({ url, init });
+  if (url.includes("geocode")) {
+    const addr = decodeURIComponent(url.split("address=")[1].split("&")[0]);
+    if (addr.includes("nowhere")) return Response.json({ status: "ZERO_RESULTS", results: [] });
+    return Response.json({ status: "OK", results: [{ formatted_address: addr + ", MA, USA", types: addr.includes("Logan") ? ["airport"] : ["street_address"] }] });
+  }
+  if (url.includes("computeRoutes")) return Response.json({ routes: [{ distanceMeters: 32186.88, duration: "1500s" }] }); // 20 mi
+  if (url.includes("payment-links")) return Response.json({ payment_link: { url: "https://square.link/u/abc", order_id: "ORDER1234567" } });
+  if (url.includes("/v2/orders/")) return Response.json({ order: squareOrder });
+  if (url.includes("docs.google.com")) return new Response("ok");
+  throw new Error("unexpected fetch " + url);
+};
+
+const env = { GOOGLE_MAPS_API_KEY: "g", SQUARE_ACCESS_TOKEN: "s", SQUARE_LOCATION_ID: "L1", ASSETS: { fetch: async () => new Response("asset") } };
+const ride = { name: "Test Rider", phone: "617-555-0100", email: "t@example.com", pickup_location: "1 Main St Boston", dropoff_location: "Logan Airport", trip: "One-Way Trip", pickup_date: "2027-03-10", pickup_time: "12:00", passengers: "2", service_type: "Airport Transportation", equipment: "Child Car Seat" };
+const post = (path, body) => worker.fetch(new Request("https://magablehtransportation.com" + path, { method: "POST", body: JSON.stringify(body) }), env);
+
+beforeEach(() => { calls.length = 0; });
+
+test("non-api requests go to the website files", async () => {
+  const res = await worker.fetch(new Request("https://x.com/index.html"), env);
+  assert.equal(await res.text(), "asset");
+});
+
+test("config reports features", async () => {
+  const res = await worker.fetch(new Request("https://x.com/api/config"), { ASSETS: env.ASSETS });
+  assert.deepEqual(await res.json(), { quotes: false, payments: false });
+});
+
+test("quote: 20 miles to the airport with a car seat", async () => {
+  const q = await (await post("/api/quote", ride)).json();
+  assert.equal(q.total, (175 + 15 + 15 + 35) * 100);
+  assert.ok(q.lines[0].label.includes("20.0 mi"));
+});
+
+test("quote: unknown address gives a clear message", async () => {
+  const res = await post("/api/quote", { ...ride, pickup_location: "nowhere land" });
+  assert.equal(res.status, 422);
+  assert.match((await res.json()).error, /pickup location/);
+});
+
+test("quote: missing fields are rejected", async () => {
+  const res = await post("/api/quote", { ...ride, trip: "" });
+  assert.equal(res.status, 400);
+});
+
+test("checkout creates a Square payment link with the ride in metadata", async () => {
+  const out = await (await post("/api/checkout", ride)).json();
+  assert.equal(out.url, "https://square.link/u/abc");
+  const call = calls.find((c) => c.url.includes("payment-links"));
+  const body = JSON.parse(call.init.body);
+  assert.equal(body.order.location_id, "L1");
+  assert.equal(body.order.line_items.reduce((s, l) => s + l.base_price_money.amount, 0), 24000);
+  assert.equal(body.checkout_options.redirect_url, "https://magablehtransportation.com/?booking=paid#contact");
+  let packed = ""; for (let i = 0; body.order.metadata["ride" + i]; i++) packed += body.order.metadata["ride" + i];
+  assert.equal(JSON.parse(packed).name, "Test Rider");
+  Object.values(body.order.metadata).forEach((v) => assert.ok(v.length <= 255));
+  squareOrder = { reference_id: body.order.reference_id, metadata: body.order.metadata, tenders: [{}], net_amount_due_money: { amount: 0 }, total_money: { amount: 24000 } };
+});
+
+test("confirm sends the Google Form once, only when paid", async () => {
+  squareOrder = { ...squareOrder, tenders: [] };
+  let r = await (await post("/api/confirm", { orderId: "ORDER1234567" })).json();
+  assert.equal(r.paid, false);
+  assert.ok(!calls.some((c) => c.url.includes("docs.google.com")));
+
+  squareOrder = { ...squareOrder, tenders: [{}] };
+  r = await (await post("/api/confirm", { orderId: "ORDER1234567" })).json();
+  assert.equal(r.paid, true);
+  const form = calls.filter((c) => c.url.includes("docs.google.com"));
+  assert.equal(form.length, 1);
+  const sent = new URLSearchParams(form[0].init.body);
+  assert.equal(sent.get("entry.627098971"), "Test Rider");
+  assert.equal(sent.get("entry.586203970"), "Child Car Seat");
+
+  calls.length = 0;
+  await post("/api/confirm", { orderId: "ORDER1234567" });
+  assert.equal(calls.filter((c) => c.url.includes("docs.google.com")).length, 0);
+});
+
+test("hourly bookings are sent as one-way with the hours noted", async () => {
+  const { googleFormAnswers } = await import("../assets/js/ride-answers.js");
+  const a = googleFormAnswers({ ...ride, trip: "Hourly", hours: "4" });
+  assert.equal(a.get("entry.1879706732"), "One-Way Trip");
+  assert.match(a.get("entry.608917184"), /Hourly service: 4 hours/);
+});

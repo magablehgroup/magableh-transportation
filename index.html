@@ -1153,6 +1153,9 @@
                         <option value="">Choose one</option>
                         <option value="One-Way Trip">One-Way Trip</option>
                         <option value="Round Trip">Round Trip</option>
+                        <option value="Hourly">
+                          Hourly (your chauffeur stays with you)
+                        </option>
                       </select>
                     </div>
                     <div class="col-md-6 mb-3">
@@ -1172,6 +1175,27 @@
                         <option value="6">6</option>
                         <option value="7">7</option>
                       </select>
+                    </div>
+                    <div id="hourly-hours" class="col-12" hidden>
+                      <div class="col-12 mb-3">
+                        <label for="rf-hours">How many hours?</label>
+                        <select
+                          id="rf-hours"
+                          name="hours"
+                          class="form-control"
+                          required
+                        >
+                          <option value="">Choose one</option>
+                          <option value="3">3 hours (minimum)</option>
+                          <option value="4">4 hours</option>
+                          <option value="5">5 hours</option>
+                          <option value="6">6 hours</option>
+                          <option value="7">7 hours</option>
+                          <option value="8">8 hours</option>
+                          <option value="10">10 hours</option>
+                          <option value="12">12 hours</option>
+                        </select>
+                      </div>
                     </div>
                     <div id="return-trip" class="col-12" hidden>
                       <div class="row">
@@ -1345,6 +1369,45 @@
                   </noscript>
                 </form>
 
+                <div id="ride-quote" class="ride-quote" tabindex="-1" hidden>
+                  <h4>Your price</h4>
+                  <ul class="quote-lines"></ul>
+                  <div class="quote-total">
+                    <span>Total</span>
+                    <strong></strong>
+                  </div>
+                  <ul class="quote-notes"></ul>
+                  <p class="booking-error quote-error" role="alert" hidden></p>
+                  <div class="quote-actions">
+                    <button type="button" class="submit-btn quote-book">
+                      <span>Book &amp; Pay</span>
+                      <i class="bi bi-lock-fill" aria-hidden="true"></i>
+                    </button>
+                    <button type="button" class="quote-edit">
+                      Change trip details
+                    </button>
+                  </div>
+                  <p class="quote-secure">
+                    <i class="bi bi-shield-lock" aria-hidden="true"></i>
+                    Secure payment by Square. We never see your card number.
+                  </p>
+                </div>
+
+                <div
+                  id="ride-paid"
+                  class="booking-success"
+                  tabindex="-1"
+                  hidden
+                >
+                  <h4>Payment received, thank you!</h4>
+                  <p>
+                    Your ride is booked. Square has emailed your receipt, and
+                    your ride confirmation will arrive by email within a few
+                    minutes. Questions? Call
+                    <a href="tel:+13512012581">(351) 201-2581</a>.
+                  </p>
+                </div>
+
                 <div
                   id="ride-success"
                   class="booking-success"
@@ -1483,7 +1546,7 @@
 
     <!-- Main JS File -->
     <script src="assets/js/main.js"></script>
-    <script src="assets/js/booking-form.js"></script>
+    <script type="module" src="assets/js/booking-form.js"></script>
     <script src="assets/js/google-reviews.js"></script>
   </body>
 </html>

@@ -1,0 +1,4 @@
+Claude outputs/
+.wrangler/
+node_modules/
+.dev.vars

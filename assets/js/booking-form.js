@@ -1,41 +1,64 @@
 /**
  * Ride request form.
- * Sends answers to the "Magableh Transportation – Ride Request" Google Form.
- * The entry numbers and option texts must match that Google Form: if a question
- * is replaced or an option is reworded there, update it here and in index.html.
+ *
+ * With online prices switched on (see src/worker.js), "See My Price" shows the
+ * price, then "Book & Pay" opens Square's payment page. After payment Square
+ * sends the customer back here and the server sends the ride to the Google Form.
+ * Without online payment the ride is sent straight to the Google Form, as before.
  */
-(function () {
-  "use strict";
+import { FORM_URL, googleFormAnswers } from "./ride-answers.js";
 
-  const FORM_URL =
-    "https://docs.google.com/forms/d/e/1FAIpQLSdDfvepFXKKc2KBPg6l9vyUmAcKDWZB5Eao8sIrb5hki4qqow/formResponse";
+const form = document.querySelector("#ride-form");
+if (form) start();
 
-  const form = document.querySelector("#ride-form");
-  if (!form) return;
-
+function start() {
   const field = (name) => form.elements[name];
   const value = (name) => field(name).value.trim();
   const button = form.querySelector(".submit-btn");
   const buttonText = button.querySelector("span");
   const error = form.querySelector(".booking-error");
+  const intro = document.querySelector("#contact .form-header p");
   const success = document.querySelector("#ride-success");
+  const paid = document.querySelector("#ride-paid");
+  const panel = document.querySelector("#ride-quote");
+  const bookButton = panel.querySelector(".quote-book");
+  const bookText = bookButton.querySelector("span");
+  const quoteError = panel.querySelector(".quote-error");
+  const ORDER_KEY = "magableh-order";
 
-  function toggle(selector, show) {
+  let features = { quotes: false, payments: false };
+  let submitLabel = "Request Ride";
+
+  const money = (cents) =>
+    cents === 0
+      ? "Free"
+      : "$" + (cents / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+  function show(el) {
+    el.hidden = false;
+    el.focus();
+    el.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function toggle(selector, on) {
     const group = form.querySelector(selector);
-    group.hidden = !show;
+    group.hidden = !on;
     // Disabled fields are skipped by the browser's required-field checks.
     group.querySelectorAll("input, select").forEach((el) => {
-      el.disabled = !show;
+      el.disabled = !on;
     });
   }
 
   function refresh() {
     const equipment = value("equipment");
     toggle("#return-trip", value("trip") === "Round Trip");
+    toggle("#hourly-hours", value("trip") === "Hourly");
     toggle("#bike-count", equipment === "Bicycle Rack");
     toggle("#ski-count", equipment === "Ski & Snowboard Rack");
     toggle("#other-request", equipment === "other");
     field("return_date").min = value("pickup_date") || field("pickup_date").min;
+    form.querySelector('label[for="rf-dropoff_location"]').textContent =
+      value("trip") === "Hourly" ? "Final drop-off location" : "Drop-off location";
   }
 
   function checkTimes() {
@@ -43,7 +66,6 @@
     field("pickup_time").setCustomValidity(
       pickup < new Date() ? "Please choose a pickup time in the future." : ""
     );
-
     const back = new Date(value("return_date") + "T" + value("return_time"));
     field("return_time").setCustomValidity(
       value("trip") === "Round Trip" && back <= pickup
@@ -52,66 +74,13 @@
     );
   }
 
-  function buildAnswers() {
-    const data = new URLSearchParams();
-    const add = (id, answer) => {
-      if (answer) data.append("entry." + id, answer);
-    };
-    const addDate = (id, answer) => {
-      const [year, month, day] = answer.split("-");
-      add(id + "_year", year);
-      add(id + "_month", String(Number(month)));
-      add(id + "_day", String(Number(day)));
-    };
-    const addTime = (id, answer) => {
-      const [hour, minute] = answer.split(":");
-      add(id + "_hour", hour);
-      add(id + "_minute", minute);
-    };
-
-    // Google Forms only keeps answers from the pages listed in pageHistory.
-    const pages = [0];
-
-    add("627098971", value("name"));
-    add("436956643", value("phone"));
-    add("1373029526", value("email"));
-    add("507164029", value("pickup_location"));
-    add("608917184", value("dropoff_location"));
-    add("1879706732", value("trip"));
-
-    if (value("trip") === "Round Trip") {
-      pages.push(1);
-      addDate("1369051106", value("return_date"));
-      addTime("1063675679", value("return_time"));
-      add("1342354058", value("return_pickup") || value("dropoff_location"));
-      add("1104115918", value("return_dropoff") || value("pickup_location"));
-    }
-
-    pages.push(2);
-    addDate("376249933", value("pickup_date"));
-    addTime("2066375753", value("pickup_time"));
-    add("1145011044", value("passengers"));
-    add("1599227782", value("service_type"));
-
-    const equipment = value("equipment");
-    if (equipment === "other") {
-      add("586203970", "__other_option__");
-      add("586203970.other_option_response", value("other_request"));
-    } else {
-      add("586203970", equipment);
-    }
-
-    if (equipment === "Ski & Snowboard Rack") {
-      add("2048537163", value("ski_count"));
-    } else {
-      pages.push(3);
-      if (equipment === "Bicycle Rack") add("2026733506", value("bike_count"));
-    }
-    pages.push(4);
-
-    data.append("fvv", "1");
-    data.append("pageHistory", pages.join(","));
-    return data;
+  function checkPhone() {
+    const digits = value("phone").replace(/\D/g, "");
+    field("phone").setCustomValidity(
+      value("phone") && digits.length < 10
+        ? "Please enter a full phone number, including area code."
+        : ""
+    );
   }
 
   const now = new Date();
@@ -121,13 +90,73 @@
     String(now.getDate()).padStart(2, "0"),
   ].join("-");
 
-  function checkPhone() {
-    const digits = value("phone").replace(/\D/g, "");
-    field("phone").setCustomValidity(
-      value("phone") && digits.length < 10
-        ? "Please enter a full phone number, including area code."
-        : ""
+  function ride() {
+    // Disabled (hidden) fields are left out, as the form would.
+    const data = {};
+    for (const [k, v] of new FormData(form)) data[k] = String(v).trim();
+    return data;
+  }
+
+  async function api(path, body) {
+    const res = await fetch(path, {
+      method: body ? "POST" : "GET",
+      headers: body ? { "content-type": "application/json" } : {},
+      body: body && JSON.stringify(body),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || "Something went wrong. Please try again.");
+    return data;
+  }
+
+  function busy(btn, label, on) {
+    btn.disabled = on;
+    btn.querySelector("span").textContent = label;
+  }
+
+  // ---- send to the Google Form (rides booked without online payment)
+  async function sendRequest() {
+    // Google does not let other sites read its reply, so only a failed
+    // connection can be detected here.
+    await fetch(FORM_URL, {
+      method: "POST",
+      mode: "no-cors",
+      credentials: "omit",
+      body: googleFormAnswers(ride()),
+    });
+    form.hidden = true;
+    panel.hidden = true;
+    intro.hidden = true;
+    show(success);
+  }
+
+  // ---- price
+  function renderQuote(q) {
+    const list = panel.querySelector(".quote-lines");
+    list.replaceChildren(
+      ...q.lines.map((line) => {
+        const li = document.createElement("li");
+        const label = document.createElement("span");
+        const amount = document.createElement("span");
+        label.textContent = line.label;
+        amount.textContent = money(line.amount);
+        li.append(label, amount);
+        return li;
+      })
     );
+    panel.querySelector(".quote-total strong").textContent = money(q.total);
+    panel.querySelector(".quote-notes").replaceChildren(
+      ...q.notes.map((note) => {
+        const li = document.createElement("li");
+        li.textContent = note;
+        return li;
+      })
+    );
+    quoteError.hidden = true;
+    bookText.textContent = features.payments ? `Book & Pay ${money(q.total)}` : "Request This Ride";
+    bookButton.querySelector("i").className = features.payments ? "bi bi-lock-fill" : "bi bi-send-fill";
+    panel.querySelector(".quote-secure").hidden = !features.payments;
+    form.hidden = true;
+    show(panel);
   }
 
   form.addEventListener("input", () => {
@@ -140,32 +169,87 @@
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (button.disabled) return;
-
     checkPhone();
     checkTimes();
     if (!form.reportValidity()) return;
 
     error.hidden = true;
-    button.disabled = true;
-    buttonText.textContent = "Sending…";
-
+    busy(button, features.quotes ? "Calculating…" : "Sending…", true);
     try {
-      // Google does not let other sites read its reply, so only a failed
-      // connection can be detected here.
-      await fetch(FORM_URL, {
-        method: "POST",
-        mode: "no-cors",
-        credentials: "omit",
-        body: buildAnswers(),
-      });
-      form.hidden = true;
-      document.querySelector("#contact .form-header p").hidden = true;
-      success.hidden = false;
-      success.focus();
+      if (features.quotes) renderQuote(await api("/api/quote", ride()));
+      else await sendRequest();
     } catch (e) {
+      error.textContent = features.quotes
+        ? e.message
+        : "Your request could not be sent. Check your internet connection and try again, or call (351) 201-2581.";
       error.hidden = false;
-      button.disabled = false;
-      buttonText.textContent = "Request Ride";
     }
+    busy(button, submitLabel, false);
   });
-})();
+
+  panel.querySelector(".quote-edit").addEventListener("click", () => {
+    panel.hidden = true;
+    form.hidden = false;
+    form.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+
+  bookButton.addEventListener("click", async () => {
+    if (bookButton.disabled) return;
+    const label = bookText.textContent;
+    quoteError.hidden = true;
+    busy(bookButton, features.payments ? "Opening secure payment…" : "Sending…", true);
+    try {
+      if (features.payments) {
+        const { url, orderId } = await api("/api/checkout", ride());
+        localStorage.setItem(ORDER_KEY, orderId);
+        window.location.href = url;
+        return;
+      }
+      await sendRequest();
+    } catch (e) {
+      quoteError.textContent = e.message;
+      quoteError.hidden = false;
+    }
+    busy(bookButton, label, false);
+  });
+
+  // ---- back from Square's payment page
+  async function finishPayment() {
+    const params = new URLSearchParams(location.search);
+    if (params.get("booking") !== "paid") return;
+    history.replaceState(null, "", location.pathname + "#contact");
+    const orderId = localStorage.getItem(ORDER_KEY);
+    if (!orderId) return;
+    form.hidden = true;
+    intro.hidden = true;
+    try {
+      const result = await api("/api/confirm", { orderId });
+      if (result.paid) {
+        localStorage.removeItem(ORDER_KEY);
+        show(paid);
+        return;
+      }
+    } catch (e) {
+      /* shown below */
+    }
+    paid.querySelector("h4").textContent = "Thank you!";
+    paid.querySelector("p").firstChild.textContent =
+      "We couldn't confirm your payment automatically. If you paid, your Square receipt is in your email and we will confirm your ride shortly. ";
+    show(paid);
+  }
+
+  // ---- which features are on
+  api("/api/config")
+    .then((f) => {
+      features = f;
+      if (f.quotes) {
+        submitLabel = "See My Price";
+        buttonText.textContent = submitLabel;
+        intro.textContent =
+          "Fill in your trip details to see your price instantly" +
+          (f.payments ? ", then book and pay securely online." : ".");
+      }
+    })
+    .catch(() => {})
+    .finally(finishPayment);
+}
