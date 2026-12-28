@@ -34,7 +34,8 @@ export default {
     } catch (e) {
       if (e instanceof Problem) return json({ error: e.message }, e.status);
       console.error(e);
-      return json({ error: "Something went wrong. Please try again or call (351) 201-2581." }, 500);
+      const code = e.code ? ` (${e.code})` : "";
+      return json({ error: `Something went wrong${code}. Please try again or call (351) 201-2581.` }, 500);
     }
   },
 };
@@ -205,7 +206,12 @@ async function square(env, path, body) {
     body: body && JSON.stringify(body),
   });
   const data = await res.json();
-  if (!res.ok) throw new Error("Square " + path + ": " + JSON.stringify(data.errors || data));
+  if (!res.ok) {
+    const e = new Error("Square " + path + ": " + JSON.stringify(data.errors || data));
+    // Square's error code (e.g. UNAUTHORIZED) is shown to the customer, to help support.
+    e.code = "Square " + (data.errors?.[0]?.code || res.status);
+    throw e;
+  }
   return data;
 }
 
