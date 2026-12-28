@@ -7,11 +7,11 @@
  *   POST /api/checkout  a Square payment page for that price
  *   POST /api/confirm   after payment: checks Square, sends the Google Form
  *
- * Settings, in Cloudflare > Workers > magableh-transportation > Settings >
- * Variables and Secrets (add each as type "Secret"):
+ * Secrets, in Cloudflare > Workers > magableh-transportation > Settings >
+ * Variables and Secrets (add each as type "Secret"). The Square location is
+ * in wrangler.jsonc.
  *   GOOGLE_MAPS_API_KEY   Geocoding API and Routes API turned on
  *   SQUARE_ACCESS_TOKEN   from developer.squareup.com > your app > Credentials
- *   SQUARE_LOCATION_ID    from developer.squareup.com > your app > Locations
  * Without the Google key the form works as before, with no price shown.
  * Without the Square settings customers see their price and book without paying.
  */

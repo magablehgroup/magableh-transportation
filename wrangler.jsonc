@@ -13,7 +13,9 @@
   },
   "vars": {
     // "production" charges real cards; "sandbox" uses Square's test mode.
-    "SQUARE_ENV": "production"
+    "SQUARE_ENV": "production",
+    // Square > developer.squareup.com > your app > Locations. Not a secret.
+    "SQUARE_LOCATION_ID": "L36592HSZW9X7"
   },
   "observability": { "enabled": true }
 }
