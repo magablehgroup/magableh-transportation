@@ -11,6 +11,8 @@
     "binding": "ASSETS",
     "run_worker_first": ["/api/*"]
   },
+  // Keep settings added in the Cloudflare dashboard when GitHub publishes.
+  "keep_vars": true,
   "vars": {
     // "production" charges real cards; "sandbox" uses Square's test mode.
     "SQUARE_ENV": "production",
