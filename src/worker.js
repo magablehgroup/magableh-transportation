@@ -229,7 +229,7 @@ async function checkout(ride, env, url) {
   metadata.booking = reference;
 
   const when = `${ride.pickup_date} ${ride.pickup_time}`;
-  const data = await square(env, "/v2/online-checkout/payment-links", {
+  const link = (extra) => square(env, "/v2/online-checkout/payment-links", {
     idempotency_key: crypto.randomUUID(),
     order: {
       location_id: env.SQUARE_LOCATION_ID,
@@ -246,9 +246,17 @@ async function checkout(ride, env, url) {
       ask_for_shipping_address: false,
       allow_tipping: false,
     },
-    pre_populated_data: { buyer_email: ride.email },
     payment_note: `${reference} ${ride.name}, ${ride.phone}: ${when}, ${ride.pickup_location} to ${ride.dropoff_location}`.slice(0, 500),
+    ...extra,
   });
+  // Fill in the customer's email on Square's page, unless Square won't accept it.
+  let data;
+  try {
+    data = await link({ pre_populated_data: { buyer_email: ride.email } });
+  } catch (e) {
+    if (!String(e.code).includes("EMAIL")) throw e;
+    data = await link({});
+  }
   return { url: data.payment_link.url, orderId: data.payment_link.order_id, total: price.total };
 }
 

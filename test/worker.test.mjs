@@ -20,6 +20,8 @@ globalThis.fetch = async (url, init = {}) => {
       address_components: [{ short_name: state, types: ["administrative_area_level_1", "political"] }] }] });
   }
   if (url.includes("computeRoutes")) return Response.json({ routes: [{ distanceMeters: 32186.88, duration: "1500s" }] }); // 20 mi
+  if (url.includes("payment-links") && init.body.includes(`"buyer_email":"bad@email"`))
+    return Response.json({ errors: [{ code: "INVALID_EMAIL_ADDRESS" }] }, { status: 400 });
   if (url.includes("payment-links")) return Response.json({ payment_link: { url: "https://square.link/u/abc", order_id: "ORDER1234567" } });
   if (url.includes("/v2/orders/")) return Response.json({ order: squareOrder });
   if (url.includes("docs.google.com")) return new Response("ok");
@@ -63,6 +65,14 @@ test("quote: address outside the service area gets no online price", async () =>
 test("quote: missing fields are rejected", async () => {
   const res = await post("/api/quote", { ...ride, trip: "" });
   assert.equal(res.status, 400);
+});
+
+test("checkout still works when Square rejects the email", async () => {
+  const out = await (await post("/api/checkout", { ...ride, email: "bad@email" })).json();
+  assert.equal(out.url, "https://square.link/u/abc");
+  const tries = calls.filter((c) => c.url.includes("payment-links"));
+  assert.equal(tries.length, 2);
+  assert.ok(!JSON.parse(tries[1].init.body).pre_populated_data);
 });
 
 test("checkout creates a Square payment link with the ride in metadata", async () => {
