@@ -35,6 +35,8 @@ export function googleFormAnswers(ride) {
   let dropoff = ride.dropoff_location;
   if (stops.length) dropoff += ` (Stops on the way: ${stops.join("; ")})`;
   if (hourly) dropoff += ` (Hourly service: ${ride.hours} hours)`;
+  // Paid on the website: tells the Google Form automation not to ask for payment.
+  if (ride.booking) dropoff += ` (Paid online, booking ${ride.booking})`;
 
   // Google Forms only keeps answers from the pages listed in pageHistory.
   const pages = [0];

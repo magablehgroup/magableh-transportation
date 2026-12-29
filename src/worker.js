@@ -4,7 +4,9 @@
  * Serves the website files, plus:
  *   GET  /api/config    which features are switched on
  *   POST /api/quote     the price of a ride, from Google Maps distances
- *   POST /api/checkout  a Square payment page for that price
+ *   POST /api/checkout  a Square payment page for that price (also used by the
+ *                       Google Form automation, with source "form", to email
+ *                       a payment link to customers who used the form)
  *   POST /api/confirm   after payment: checks Square, sends the Google Form
  *   POST /api/places    address suggestions while the customer types
  *
@@ -73,7 +75,7 @@ const FIELDS = [
   "name", "phone", "email", "pickup_location", "dropoff_location", "trip", "hours",
   "pickup_date", "pickup_time", "return_date", "return_time", "return_pickup",
   "return_dropoff", "passengers", "service_type", "equipment", "other_request",
-  "ski_count", "bike_count", "stops", "stop_1", "stop_2", "stop_3",
+  "ski_count", "bike_count", "source", "stops", "stop_1", "stop_2", "stop_3",
   // Google place IDs of the addresses picked from the suggestions.
   ...ADDRESSES.map((f) => f + "_place"),
 ];
@@ -99,6 +101,8 @@ async function readRide(request) {
   need(DATE.test(ride.pickup_date) && TIME.test(ride.pickup_time), "Please choose a pickup date and time.");
   if (ride.trip === "Round Trip")
     need(DATE.test(ride.return_date) && TIME.test(ride.return_time), "Please choose a return date and time.");
+  // "form": a Google Form booking that gets its payment link by email.
+  need(["", "form"].includes(ride.source), "Unknown booking source.");
   const stops = Number(ride.stops || 0);
   need(Number.isInteger(stops) && stops >= 0 && stops <= 3, "Please choose up to 3 extra stops.");
   ride.stops = String(stops);
@@ -322,7 +326,7 @@ async function checkout(ride, env, url) {
       })),
     },
     checkout_options: {
-      redirect_url: `${url.origin}/?booking=paid#contact`,
+      redirect_url: `${url.origin}/?booking=${ride.source === "form" ? "thanks" : "paid"}#contact`,
       ask_for_shipping_address: false,
       allow_tipping: false,
     },
@@ -337,7 +341,7 @@ async function checkout(ride, env, url) {
     if (!String(e.code).includes("EMAIL")) throw e;
     data = await link({});
   }
-  return { url: data.payment_link.url, orderId: data.payment_link.order_id, total: price.total };
+  return { url: data.payment_link.url, orderId: data.payment_link.order_id, total: price.total, lines: price.lines };
 }
 
 async function confirm(body, env) {
@@ -355,8 +359,12 @@ async function confirm(body, env) {
     let packed = "";
     for (let i = 0; meta["ride" + i] !== undefined; i++) packed += meta["ride" + i];
     const ride = JSON.parse(packed);
-    const res = await fetch(FORM_URL, { method: "POST", body: googleFormAnswers(ride) });
-    if (!res.ok) throw new Error("Google Form: " + res.status);
+    // A Google Form booking is already in the form; a website one is sent now.
+    if (ride.source !== "form") {
+      ride.booking = order.reference_id;
+      const res = await fetch(FORM_URL, { method: "POST", body: googleFormAnswers(ride) });
+      if (!res.ok) throw new Error("Google Form: " + res.status);
+    }
     await cache.put(done, new Response("1", { headers: { "cache-control": "max-age=2592000" } }));
   }
   return { paid: true, booking: order.reference_id, total: order.total_money?.amount };

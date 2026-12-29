@@ -224,6 +224,16 @@ function start() {
   // ---- back from Square's payment page
   async function finishPayment() {
     const params = new URLSearchParams(location.search);
+    if (params.get("booking") === "thanks") {
+      // Paid from the link in our email: the ride is already booked.
+      history.replaceState(null, "", location.pathname + "#contact");
+      form.hidden = true;
+      intro.hidden = true;
+      paid.querySelector("p").firstChild.textContent =
+        "Your ride is booked and paid. Square has emailed your receipt. Questions? Call ";
+      show(paid);
+      return;
+    }
     if (params.get("booking") !== "paid") return;
     history.replaceState(null, "", location.pathname + "#contact");
     const orderId = localStorage.getItem(ORDER_KEY);

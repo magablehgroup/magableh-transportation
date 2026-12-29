@@ -164,3 +164,21 @@ test("a missing stop address is rejected", async () => {
   const r = await post("/api/quote", { ...ride, stops: "1" });
   assert.equal(r.status, 400);
 });
+
+test("a Google Form booking gets a payment link and is not sent to the form again", async () => {
+  const out = await (await post("/api/checkout", { ...ride, source: "form" })).json();
+  assert.ok(out.lines.length > 0);
+  const body = JSON.parse(calls.find((c) => c.url.includes("payment-links")).init.body);
+  assert.equal(body.checkout_options.redirect_url, "https://magablehtransportation.com/?booking=thanks#contact");
+  squareOrder = { reference_id: "MT-FORM", metadata: body.order.metadata, tenders: [{}], net_amount_due_money: { amount: 0 } };
+  calls.length = 0;
+  const r = await (await post("/api/confirm", { orderId: "ORDERFORM12345" })).json();
+  assert.equal(r.paid, true);
+  assert.ok(!calls.some((c) => c.url.includes("docs.google.com")));
+});
+
+test("website bookings are marked as paid in the Google Form", async () => {
+  const { googleFormAnswers } = await import("../assets/js/ride-answers.js");
+  assert.match(googleFormAnswers({ ...ride, booking: "MT-1234ABCD" }).get("entry.608917184"),
+    /\(Paid online, booking MT-1234ABCD\)$/);
+});
