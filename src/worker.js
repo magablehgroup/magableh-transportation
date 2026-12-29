@@ -248,7 +248,11 @@ async function places(request, env) {
     }),
   });
   const data = await res.json();
-  if (!res.ok) throw new Error("Places: " + JSON.stringify(data.error || data));
+  if (!res.ok) {
+    const e = new Error("Places: " + JSON.stringify(data.error || data));
+    e.code = "Google " + (data.error?.details?.[0]?.reason || data.error?.status || res.status);
+    throw e;
+  }
   return {
     suggestions: (data.suggestions || [])
       .map((s) => s.placePrediction)
