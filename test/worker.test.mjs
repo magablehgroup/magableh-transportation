@@ -54,7 +54,7 @@ test("config reports features", async () => {
 
 test("quote: 20 miles to the airport with a car seat", async () => {
   const q = await (await post("/api/quote", ride)).json();
-  assert.equal(q.total, (175 + 15 + 15 + 35) * 100);
+  assert.equal(q.total, (175 + 15) * 100); // ride + car seat; no airport fee or gratuity
   assert.ok(q.lines[0].label.includes("20.0 mi"));
 });
 
@@ -89,12 +89,12 @@ test("checkout creates a Square payment link with the ride in metadata", async (
   const call = calls.find((c) => c.url.includes("payment-links"));
   const body = JSON.parse(call.init.body);
   assert.equal(body.order.location_id, "L1");
-  assert.equal(body.order.line_items.reduce((s, l) => s + l.base_price_money.amount, 0), 24000);
+  assert.equal(body.order.line_items.reduce((s, l) => s + l.base_price_money.amount, 0), 19000);
   assert.equal(body.checkout_options.redirect_url, "https://magablehtransportation.com/?booking=paid#contact");
   let packed = ""; for (let i = 0; body.order.metadata["ride" + i]; i++) packed += body.order.metadata["ride" + i];
   assert.equal(JSON.parse(packed).name, "Test Rider");
   Object.values(body.order.metadata).forEach((v) => assert.ok(v.length <= 255));
-  squareOrder = { reference_id: body.order.reference_id, metadata: body.order.metadata, tenders: [{}], net_amount_due_money: { amount: 0 }, total_money: { amount: 24000 } };
+  squareOrder = { reference_id: body.order.reference_id, metadata: body.order.metadata, tenders: [{}], net_amount_due_money: { amount: 0 }, total_money: { amount: 19000 } };
 });
 
 test("confirm sends the Google Form once, only when paid", async () => {
@@ -147,7 +147,7 @@ test("a picked place is looked up by its ID and routed by it", async () => {
   assert.ok(calls.some((c) => c.url.includes("place_id=ChIJLogan000")));
   const route = JSON.parse(calls.find((c) => c.url.includes("computeRoutes")).init.body);
   assert.deepEqual(route.destination, { placeId: "ChIJLogan000" });
-  assert.ok(q.lines.some((l) => l.label === "Airport fee"));
+  assert.ok(!q.lines.some((l) => /Airport fee|Gratuity/.test(l.label)));
 });
 
 test("extra stops are routed, priced and sent to the Google Form", async () => {

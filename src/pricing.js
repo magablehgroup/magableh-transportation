@@ -12,7 +12,7 @@ export const PRICES = {
   hourlyRate: 125, // "Hourly" trips: the chauffeur stays with the customer
   hourlyMinimum: 3, // hours
 
-  airportFee: 15, // per ride that starts or ends at an airport
+  airportFee: 0, // per ride that starts or ends at an airport; 0 means none
   extraStop: 15, // each extra stop on the way (up to 3)
 
   // Extras, charged once per booking. The names must match the option values
@@ -25,7 +25,7 @@ export const PRICES = {
     "Portable Step Stool (For Easier Vehicle Entry & Exit)": 0,
   },
 
-  gratuityRate: 0.2, // on the ride fares and surcharges, shown on its own line
+  gratuityRate: 0, // on the ride fares and surcharges, own line; 0 means none
 
   nightRate: 0.2, // pickups from nightStart until nightEnd
   nightStart: "22:00",
@@ -72,7 +72,7 @@ export function priceRide(legs, booking, prices = PRICES) {
       add(`${holiday} rate, +${pct(prices.holidayRate)}`, fare * prices.holidayRate, true);
     if (prices.weekendRate && isWeekend(leg.date))
       add(`Weekend rate, +${pct(prices.weekendRate)}`, fare * prices.weekendRate, true);
-    if (leg.airport) add("Airport fee", prices.airportFee, false);
+    if (leg.airport && prices.airportFee) add("Airport fee", prices.airportFee, false);
   }
 
   const stops = Number(booking.stops) || 0;

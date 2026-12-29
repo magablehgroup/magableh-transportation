@@ -1,6 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { priceRide, holidayName, isNight } from "../src/pricing.js";
+import { priceRide as priceWith, holidayName, isNight, PRICES } from "../src/pricing.js";
+
+// The math tests run with a fee and gratuity switched on, so both stay tested.
+const TEST_PRICES = { ...PRICES, airportFee: 15, gratuityRate: 0.2 };
+const priceRide = (legs, booking) => priceWith(legs, booking, TEST_PRICES);
 
 const leg = (o) => ({ label: "Ride", from: "A", to: "B", date: "2027-03-10", time: "12:00", miles: 10, minutes: 20, airport: false, ...o });
 const dollars = (q) => q.total / 100;
@@ -53,4 +57,10 @@ test("holidays and night window", () => {
   assert.equal(holidayName("2027-09-06"), "Labor Day");
   assert.equal(holidayName("2027-03-10"), "");
   assert.ok(isNight("22:00") && isNight("05:59") && !isNight("06:00") && !isNight("21:59"));
+});
+
+test("live prices: no gratuity and no airport fee", () => {
+  const q = priceWith([leg({ miles: 20, airport: true })], { trip: "One-Way Trip", equipment: "" });
+  assert.deepEqual(q.lines.map((l) => l.label), ["Ride: A to B (20.0 mi)"]);
+  assert.equal(q.total, Math.round((PRICES.startingFee + PRICES.perMile * 20) * 100));
 });
