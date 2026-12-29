@@ -84,67 +84,498 @@
 
     <main class="main">
       <!-- Hero Section -->
-      <section id="hero" class="hero section">
+      <section id="hero" class="hero hero-booking section">
         <div class="container">
-          <div class="row align-items-center">
-            <div class="col-lg-6" data-aos="fade-right" data-aos-delay="100">
-              <div class="hero-content">
-                <h1>
-                  Luxury Transportation for Airport, Business, and Private
-                  Travel
-                </h1>
-                <p>
-                  Reliable luxury SUV service for airport transfers, private
-                  chauffeur rides, business travel, and special events. From
-                  anywhere in New England and New York to Boston, and from
-                  Boston to anywhere in New England and New York.
-                </p>
-                <div class="hero-buttons">
-                  <a href="#contact" class="btn btn-primary">Book Your Ride</a>
-                  <a href="tel:+13512012581" class="btn btn-outline"
-                    >Call Now</a
-                  >
-                </div>
-                <a href="#reviews" class="hero-rating">
-                  <span class="hero-rating-stars" aria-hidden="true">★★★★★</span>
-                  <span><strong class="hero-rating-value">5.0</strong> Google rating</span>
-                </a>
-                <!-- <div class="hero-stats">
-                <div class="stat-item">
-                  <span class="stat-number">Airport</span>
-                  <span class="stat-label">Transportation</span>
-                </div>
-
-                <div class="stat-item">
-                  <span class="stat-number">Private</span>
-                  <span class="stat-label">Chauffeur Service</span>
-                </div>
-
-                <div class="stat-item">
-                  <span class="stat-number">Luxury</span>
-                  <span class="stat-label">SUV Rides</span>
-                </div>
-              </div> -->
-              </div>
+          <div class="hero-content text-center" data-aos="fade-up">
+            <h1>Luxury SUV Transportation, Booked in Minutes</h1>
+            <p>
+              Airport transfers, private chauffeur rides, business travel and
+              special events across New England and New York. See your price
+              instantly and book online.
+            </p>
+            <div class="hero-meta">
+              <a href="#reviews" class="hero-rating">
+                <span class="hero-rating-stars" aria-hidden="true">★★★★★</span>
+                <span><strong class="hero-rating-value">5.0</strong> Google rating</span>
+              </a>
+              <a href="tel:+13512012581" class="hero-call"
+                ><i class="bi bi-telephone-fill" aria-hidden="true"></i> (351)
+                201-2581</a
+              >
             </div>
-            <div class="col-lg-6" data-aos="fade-left" data-aos-delay="200">
-              <div class="hero-visual">
-                <div class="hero-image">
-                  <img
-                    src="assets/img/misc/home.png"
-                    alt="Luxury SUV airport transportation"
-                    class="img-fluid"
-                  />
+          </div>
+
+          <div id="contact" class="contact">
+            <div class="row justify-content-center">
+              <div class="col-lg-8 col-md-10" data-aos="fade-up" data-aos-delay="100">
+                <div class="contact-form-card">
+                  <div class="form-header">
+                    <div class="header-icon">
+                      <i class="bi bi-car-front-fill" aria-hidden="true"></i>
+                    </div>
+                    <h3>Ride Request Form</h3>
+                    <p>
+                      Fill in your trip details below. If we are available, your
+                      confirmation arrives by email within minutes.
+                    </p>
+                  </div>
+
+                  <form id="ride-form" class="booking-form">
+                    <div class="row">
+                      <div class="col-md-6 mb-3">
+                        <label for="rf-name">Full name</label>
+                        <input
+                          type="text"
+                          id="rf-name"
+                          name="name"
+                          class="form-control"
+                          autocomplete="name"
+                          required
+                        />
+                      </div>
+                      <div class="col-md-6 mb-3">
+                        <label for="rf-phone">Phone number</label>
+                        <input
+                          type="tel"
+                          id="rf-phone"
+                          name="phone"
+                          class="form-control"
+                          autocomplete="tel"
+                          required
+                        />
+                      </div>
+                      <div class="col-12 mb-3">
+                        <label for="rf-email">Email address</label>
+                        <input
+                          type="email"
+                          id="rf-email"
+                          name="email"
+                          class="form-control"
+                          autocomplete="email"
+                          required
+                        />
+                      </div>
+                      <div class="col-md-6 mb-3">
+                        <label for="rf-pickup_location">Pickup location</label>
+                        <input
+                          type="text"
+                          id="rf-pickup_location"
+                          name="pickup_location"
+                          autocomplete="off"
+                          data-places
+                          class="form-control"
+                          placeholder="Full address, or airport and terminal"
+                          required
+                        />
+                      </div>
+                      <div class="col-md-6 mb-3">
+                        <label for="rf-dropoff_location">Drop-off location</label>
+                        <input
+                          type="text"
+                          id="rf-dropoff_location"
+                          name="dropoff_location"
+                          autocomplete="off"
+                          data-places
+                          class="form-control"
+                          placeholder="Full address, or airport and terminal"
+                          required
+                        />
+                      </div>
+                      <div class="col-12 mb-3">
+                        <label for="rf-stops"
+                          >Extra stops on the way
+                          <span>(optional, $15 each)</span></label
+                        >
+                        <select id="rf-stops" name="stops" class="form-control">
+                          <option value="0">No extra stops</option>
+                          <option value="1">1 stop</option>
+                          <option value="2">2 stops</option>
+                          <option value="3">3 stops</option>
+                        </select>
+                      </div>
+                      <div id="stop-fields" class="col-12" hidden>
+                        <div class="row">
+                          <div class="col-md-4 mb-3 stop-field" data-stop="1" hidden>
+                            <label for="rf-stop_1">Stop 1</label>
+                            <input
+                              type="text"
+                              id="rf-stop_1"
+                              name="stop_1"
+                              class="form-control"
+                              placeholder="Address of stop 1"
+                              autocomplete="off"
+                              data-places
+                              required
+                            />
+                          </div>
+                          <div class="col-md-4 mb-3 stop-field" data-stop="2" hidden>
+                            <label for="rf-stop_2">Stop 2</label>
+                            <input
+                              type="text"
+                              id="rf-stop_2"
+                              name="stop_2"
+                              class="form-control"
+                              placeholder="Address of stop 2"
+                              autocomplete="off"
+                              data-places
+                              required
+                            />
+                          </div>
+                          <div class="col-md-4 mb-3 stop-field" data-stop="3" hidden>
+                            <label for="rf-stop_3">Stop 3</label>
+                            <input
+                              type="text"
+                              id="rf-stop_3"
+                              name="stop_3"
+                              class="form-control"
+                              placeholder="Address of stop 3"
+                              autocomplete="off"
+                              data-places
+                              required
+                            />
+                          </div>
+                        </div>
+                      </div>
+                      <div class="col-md-6 mb-3">
+                        <label for="rf-pickup_date">Pickup date</label>
+                        <input
+                          type="date"
+                          id="rf-pickup_date"
+                          name="pickup_date"
+                          class="form-control"
+                          required
+                        />
+                      </div>
+                      <div class="col-md-6 mb-3">
+                        <label for="rf-pickup_time">Pickup time</label>
+                        <input
+                          type="time"
+                          id="rf-pickup_time"
+                          name="pickup_time"
+                          class="form-control"
+                          required
+                        />
+                      </div>
+                      <div class="col-md-6 mb-3">
+                        <label for="rf-trip">Trip type</label>
+                        <select
+                          id="rf-trip"
+                          name="trip"
+                          class="form-control"
+                          required
+                        >
+                          <option value="">Choose one</option>
+                          <option value="One-Way Trip">One-Way Trip</option>
+                          <option value="Round Trip">Round Trip</option>
+                          <option value="Hourly">
+                            Hourly (your chauffeur stays with you)
+                          </option>
+                        </select>
+                      </div>
+                      <div class="col-md-6 mb-3">
+                        <label for="rf-passengers">Number of passengers</label>
+                        <select
+                          id="rf-passengers"
+                          name="passengers"
+                          class="form-control"
+                          required
+                        >
+                          <option value="">Choose one</option>
+                          <option value="1">1</option>
+                          <option value="2">2</option>
+                          <option value="3">3</option>
+                          <option value="4">4</option>
+                          <option value="5">5</option>
+                          <option value="6">6</option>
+                        </select>
+                      </div>
+                      <div id="hourly-hours" class="col-12" hidden>
+                        <div class="col-12 mb-3">
+                          <label for="rf-hours">How many hours?</label>
+                          <select
+                            id="rf-hours"
+                            name="hours"
+                            class="form-control"
+                            required
+                          >
+                            <option value="">Choose one</option>
+                            <option value="3">3 hours (minimum)</option>
+                            <option value="4">4 hours</option>
+                            <option value="5">5 hours</option>
+                            <option value="6">6 hours</option>
+                            <option value="7">7 hours</option>
+                            <option value="8">8 hours</option>
+                            <option value="10">10 hours</option>
+                            <option value="12">12 hours</option>
+                          </select>
+                        </div>
+                      </div>
+                      <div id="return-trip" class="col-12" hidden>
+                        <div class="row">
+                          <div class="col-md-6 mb-3">
+                            <label for="rf-return_date">Return date</label>
+                            <input
+                              type="date"
+                              id="rf-return_date"
+                              name="return_date"
+                              class="form-control"
+                              required
+                            />
+                          </div>
+                          <div class="col-md-6 mb-3">
+                            <label for="rf-return_time">Return pickup time</label>
+                            <input
+                              type="time"
+                              id="rf-return_time"
+                              name="return_time"
+                              class="form-control"
+                              required
+                            />
+                          </div>
+                          <div class="col-md-6 mb-3">
+                            <label for="rf-return_pickup"
+                              >Return pickup location
+                              <span>(optional)</span></label
+                            >
+                            <input
+                              type="text"
+                              id="rf-return_pickup"
+                              name="return_pickup"
+                              autocomplete="off"
+                              data-places
+                              class="form-control"
+                              placeholder="Same as drop-off location"
+                            />
+                          </div>
+                          <div class="col-md-6 mb-3">
+                            <label for="rf-return_dropoff"
+                              >Return drop-off location
+                              <span>(optional)</span></label
+                            >
+                            <input
+                              type="text"
+                              id="rf-return_dropoff"
+                              name="return_dropoff"
+                              autocomplete="off"
+                              data-places
+                              class="form-control"
+                              placeholder="Same as pickup location"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                      <div class="col-12 mb-3">
+                        <label for="rf-service_type">Service type</label>
+                        <select
+                          id="rf-service_type"
+                          name="service_type"
+                          class="form-control"
+                          required
+                        >
+                          <option value="">Choose one</option>
+                          <option value="Airport Transportation">
+                            Airport Transportation
+                          </option>
+                          <option value="Private Chauffeur">
+                            Private Chauffeur
+                          </option>
+                          <option value="Luxury SUV Transportation">
+                            Luxury SUV Transportation
+                          </option>
+                          <option value="Business Travel">Business Travel</option>
+                          <option value="Special Event">Special Event</option>
+                        </select>
+                      </div>
+                      <div class="col-12 mb-3">
+                        <label for="rf-equipment"
+                          >Special requests and travel equipment
+                          <span>(optional)</span></label
+                        >
+                        <select
+                          id="rf-equipment"
+                          name="equipment"
+                          class="form-control"
+                        >
+                          <option value="">None</option>
+                          <option value="Child Car Seat">Child car seat</option>
+                          <option
+                            value="Portable Step Stool (For Easier Vehicle Entry &amp; Exit)"
+                          >
+                            Portable step stool (for easier entry and exit)
+                          </option>
+                          <option value="Bicycle Rack">Bicycle rack</option>
+                          <option value="Ski &amp; Snowboard Rack">
+                            Ski and snowboard rack
+                          </option>
+                          <option value="Surfboard Rack">Surfboard rack</option>
+                          <option value="other">Something else</option>
+                        </select>
+                      </div>
+                      <div id="bike-count" class="col-12" hidden>
+                        <div class="col-12 mb-3">
+                          <label for="rf-bike_count">How many bikes?</label>
+                          <select
+                            id="rf-bike_count"
+                            name="bike_count"
+                            class="form-control"
+                            required
+                          >
+                            <option value="">Choose one</option>
+                            <option value="1">1</option>
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                            <option value="4">4</option>
+                          </select>
+                        </div>
+                      </div>
+                      <div id="ski-count" class="col-12" hidden>
+                        <div class="col-12 mb-3">
+                          <label for="rf-ski_count"
+                            >How many skis or snowboards?</label
+                          >
+                          <select
+                            id="rf-ski_count"
+                            name="ski_count"
+                            class="form-control"
+                            required
+                          >
+                            <option value="">Choose one</option>
+                            <option value="1">1</option>
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                            <option value="4">4</option>
+                            <option value="5">5</option>
+                            <option value="6">6</option>
+                          </select>
+                        </div>
+                      </div>
+                      <div id="other-request" class="col-12" hidden>
+                        <div class="col-12 mb-3">
+                          <label for="rf-other_request">What do you need?</label>
+                          <input
+                            type="text"
+                            id="rf-other_request"
+                            name="other_request"
+                            class="form-control"
+                            required
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    <p class="booking-error" role="alert" hidden>
+                      Your request could not be sent. Check your internet
+                      connection and try again, or call
+                      <a href="tel:+13512012581">(351) 201-2581</a>.
+                    </p>
+
+                    <button type="submit" class="submit-btn">
+                      <span>Request Ride</span>
+                      <i class="bi bi-send-fill" aria-hidden="true"></i>
+                    </button>
+
+                    <noscript>
+                      <p class="booking-error">
+                        This form needs JavaScript. You can also use our
+                        <a
+                          href="https://docs.google.com/forms/d/e/1FAIpQLSdDfvepFXKKc2KBPg6l9vyUmAcKDWZB5Eao8sIrb5hki4qqow/viewform"
+                          >online form</a
+                        >
+                        or call (351) 201-2581.
+                      </p>
+                    </noscript>
+                  </form>
+
+                  <div id="ride-quote" class="ride-quote" tabindex="-1" hidden>
+                    <h4>Your price</h4>
+                    <ul class="quote-lines"></ul>
+                    <div class="quote-total">
+                      <span>Total</span>
+                      <strong></strong>
+                    </div>
+                    <ul class="quote-notes"></ul>
+                    <p class="booking-error quote-error" role="alert" hidden></p>
+                    <div class="quote-actions">
+                      <button type="button" class="submit-btn quote-book">
+                        <span>Book &amp; Pay</span>
+                        <i class="bi bi-lock-fill" aria-hidden="true"></i>
+                      </button>
+                      <button type="button" class="quote-edit">
+                        Change trip details
+                      </button>
+                    </div>
+                    <details class="quote-policy">
+                      <summary>
+                        By booking, you agree to our cancellation policy
+                      </summary>
+                      <ul>
+                        <li>24 hours or more before pickup: free.</li>
+                        <li>
+                          4 to 24 hours before pickup: 50% of the quoted price.
+                        </li>
+                        <li>
+                          Less than 4 hours before pickup, or no-show: 100% of
+                          the quoted price.
+                        </li>
+                        <li>
+                          Booked less than 24 hours ahead? You can cancel free
+                          within 30 minutes of our confirmation.
+                        </li>
+                        <li>
+                          Flight delayed or canceled by the airline? No
+                          cancellation fee. Please tell us as soon as you know.
+                        </li>
+                        <li>
+                          If we cancel, including for unsafe weather, you pay
+                          nothing.
+                        </li>
+                      </ul>
+                      <p>
+                        A no-show means we couldn't reach you within 30 minutes
+                        of your pickup time, or within 60 minutes of your flight
+                        landing. To cancel, call or text
+                        <a href="tel:+13512012581">(351) 201-2581</a>.
+                      </p>
+                    </details>
+                    <p class="quote-secure">
+                      <i class="bi bi-shield-lock" aria-hidden="true"></i>
+                      Secure payment by Square. We never see your card number.
+                    </p>
+                  </div>
+
+                  <div
+                    id="ride-paid"
+                    class="booking-success"
+                    tabindex="-1"
+                    hidden
+                  >
+                    <h4>Payment received, thank you!</h4>
+                    <p>
+                      Your ride is booked. Square has emailed your receipt, and
+                      your ride confirmation will arrive by email within a few
+                      minutes. Questions? Call
+                      <a href="tel:+13512012581">(351) 201-2581</a>.
+                    </p>
+                  </div>
+
+                  <div
+                    id="ride-success"
+                    class="booking-success"
+                    tabindex="-1"
+                    hidden
+                  >
+                    <h4>Thank you for your ride request</h4>
+                    <p>
+                      Check your email in the next few minutes for your
+                      confirmation. If we need to check your time with you, we
+                      will reach out soon. Questions? Call
+                      <a href="tel:+13512012581">(351) 201-2581</a>.
+                    </p>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
-        </div>
-
-        <div class="hero-bg-elements">
-          <div class="bg-shape shape-1"></div>
-          <div class="bg-shape shape-2"></div>
-          <div class="bg-particles"></div>
         </div>
       </section>
       <!-- /Hero Section -->
@@ -1037,492 +1468,6 @@
       </section>
       <!-- /Reviews Section -->
 
-      <!-- Contact / Booking Section -->
-      <section id="contact" class="contact section">
-        <!-- Section Title -->
-        <div class="container section-title" data-aos="fade-up">
-          <h2>Request a Ride</h2>
-          <p>Send your trip details and get a quick reply by email.</p>
-        </div>
-        <!-- End Section Title -->
-
-        <div class="container" data-aos="fade-up" data-aos-delay="100">
-          <div class="row justify-content-center">
-            <div
-              class="col-lg-8 col-md-10"
-              data-aos="fade-up"
-              data-aos-delay="200"
-            >
-              <div class="contact-form-card">
-                <div class="form-header">
-                  <div class="header-icon">
-                    <i class="bi bi-car-front-fill" aria-hidden="true"></i>
-                  </div>
-                  <h3>Ride Request Form</h3>
-                  <p>
-                    Fill in your trip details below. If we are available, your
-                    confirmation arrives by email within minutes.
-                  </p>
-                </div>
-
-                <form id="ride-form" class="booking-form">
-                  <div class="row">
-                    <div class="col-md-6 mb-3">
-                      <label for="rf-name">Full name</label>
-                      <input
-                        type="text"
-                        id="rf-name"
-                        name="name"
-                        class="form-control"
-                        autocomplete="name"
-                        required
-                      />
-                    </div>
-                    <div class="col-md-6 mb-3">
-                      <label for="rf-phone">Phone number</label>
-                      <input
-                        type="tel"
-                        id="rf-phone"
-                        name="phone"
-                        class="form-control"
-                        autocomplete="tel"
-                        required
-                      />
-                    </div>
-                    <div class="col-12 mb-3">
-                      <label for="rf-email">Email address</label>
-                      <input
-                        type="email"
-                        id="rf-email"
-                        name="email"
-                        class="form-control"
-                        autocomplete="email"
-                        required
-                      />
-                    </div>
-                    <div class="col-md-6 mb-3">
-                      <label for="rf-pickup_location">Pickup location</label>
-                      <input
-                        type="text"
-                        id="rf-pickup_location"
-                        name="pickup_location"
-                        autocomplete="off"
-                        data-places
-                        class="form-control"
-                        placeholder="Full address, or airport and terminal"
-                        required
-                      />
-                    </div>
-                    <div class="col-md-6 mb-3">
-                      <label for="rf-dropoff_location">Drop-off location</label>
-                      <input
-                        type="text"
-                        id="rf-dropoff_location"
-                        name="dropoff_location"
-                        autocomplete="off"
-                        data-places
-                        class="form-control"
-                        placeholder="Full address, or airport and terminal"
-                        required
-                      />
-                    </div>
-                    <div class="col-12 mb-3">
-                      <label for="rf-stops"
-                        >Extra stops on the way
-                        <span>(optional, $15 each)</span></label
-                      >
-                      <select id="rf-stops" name="stops" class="form-control">
-                        <option value="0">No extra stops</option>
-                        <option value="1">1 stop</option>
-                        <option value="2">2 stops</option>
-                        <option value="3">3 stops</option>
-                      </select>
-                    </div>
-                    <div id="stop-fields" class="col-12" hidden>
-                      <div class="row">
-                        <div class="col-md-4 mb-3 stop-field" data-stop="1" hidden>
-                          <label for="rf-stop_1">Stop 1</label>
-                          <input
-                            type="text"
-                            id="rf-stop_1"
-                            name="stop_1"
-                            class="form-control"
-                            placeholder="Address of stop 1"
-                            autocomplete="off"
-                            data-places
-                            required
-                          />
-                        </div>
-                        <div class="col-md-4 mb-3 stop-field" data-stop="2" hidden>
-                          <label for="rf-stop_2">Stop 2</label>
-                          <input
-                            type="text"
-                            id="rf-stop_2"
-                            name="stop_2"
-                            class="form-control"
-                            placeholder="Address of stop 2"
-                            autocomplete="off"
-                            data-places
-                            required
-                          />
-                        </div>
-                        <div class="col-md-4 mb-3 stop-field" data-stop="3" hidden>
-                          <label for="rf-stop_3">Stop 3</label>
-                          <input
-                            type="text"
-                            id="rf-stop_3"
-                            name="stop_3"
-                            class="form-control"
-                            placeholder="Address of stop 3"
-                            autocomplete="off"
-                            data-places
-                            required
-                          />
-                        </div>
-                      </div>
-                    </div>
-                    <div class="col-md-6 mb-3">
-                      <label for="rf-pickup_date">Pickup date</label>
-                      <input
-                        type="date"
-                        id="rf-pickup_date"
-                        name="pickup_date"
-                        class="form-control"
-                        required
-                      />
-                    </div>
-                    <div class="col-md-6 mb-3">
-                      <label for="rf-pickup_time">Pickup time</label>
-                      <input
-                        type="time"
-                        id="rf-pickup_time"
-                        name="pickup_time"
-                        class="form-control"
-                        required
-                      />
-                    </div>
-                    <div class="col-md-6 mb-3">
-                      <label for="rf-trip">Trip type</label>
-                      <select
-                        id="rf-trip"
-                        name="trip"
-                        class="form-control"
-                        required
-                      >
-                        <option value="">Choose one</option>
-                        <option value="One-Way Trip">One-Way Trip</option>
-                        <option value="Round Trip">Round Trip</option>
-                        <option value="Hourly">
-                          Hourly (your chauffeur stays with you)
-                        </option>
-                      </select>
-                    </div>
-                    <div class="col-md-6 mb-3">
-                      <label for="rf-passengers">Number of passengers</label>
-                      <select
-                        id="rf-passengers"
-                        name="passengers"
-                        class="form-control"
-                        required
-                      >
-                        <option value="">Choose one</option>
-                        <option value="1">1</option>
-                        <option value="2">2</option>
-                        <option value="3">3</option>
-                        <option value="4">4</option>
-                        <option value="5">5</option>
-                        <option value="6">6</option>
-                      </select>
-                    </div>
-                    <div id="hourly-hours" class="col-12" hidden>
-                      <div class="col-12 mb-3">
-                        <label for="rf-hours">How many hours?</label>
-                        <select
-                          id="rf-hours"
-                          name="hours"
-                          class="form-control"
-                          required
-                        >
-                          <option value="">Choose one</option>
-                          <option value="3">3 hours (minimum)</option>
-                          <option value="4">4 hours</option>
-                          <option value="5">5 hours</option>
-                          <option value="6">6 hours</option>
-                          <option value="7">7 hours</option>
-                          <option value="8">8 hours</option>
-                          <option value="10">10 hours</option>
-                          <option value="12">12 hours</option>
-                        </select>
-                      </div>
-                    </div>
-                    <div id="return-trip" class="col-12" hidden>
-                      <div class="row">
-                        <div class="col-md-6 mb-3">
-                          <label for="rf-return_date">Return date</label>
-                          <input
-                            type="date"
-                            id="rf-return_date"
-                            name="return_date"
-                            class="form-control"
-                            required
-                          />
-                        </div>
-                        <div class="col-md-6 mb-3">
-                          <label for="rf-return_time">Return pickup time</label>
-                          <input
-                            type="time"
-                            id="rf-return_time"
-                            name="return_time"
-                            class="form-control"
-                            required
-                          />
-                        </div>
-                        <div class="col-md-6 mb-3">
-                          <label for="rf-return_pickup"
-                            >Return pickup location
-                            <span>(optional)</span></label
-                          >
-                          <input
-                            type="text"
-                            id="rf-return_pickup"
-                            name="return_pickup"
-                            autocomplete="off"
-                            data-places
-                            class="form-control"
-                            placeholder="Same as drop-off location"
-                          />
-                        </div>
-                        <div class="col-md-6 mb-3">
-                          <label for="rf-return_dropoff"
-                            >Return drop-off location
-                            <span>(optional)</span></label
-                          >
-                          <input
-                            type="text"
-                            id="rf-return_dropoff"
-                            name="return_dropoff"
-                            autocomplete="off"
-                            data-places
-                            class="form-control"
-                            placeholder="Same as pickup location"
-                          />
-                        </div>
-                      </div>
-                    </div>
-                    <div class="col-12 mb-3">
-                      <label for="rf-service_type">Service type</label>
-                      <select
-                        id="rf-service_type"
-                        name="service_type"
-                        class="form-control"
-                        required
-                      >
-                        <option value="">Choose one</option>
-                        <option value="Airport Transportation">
-                          Airport Transportation
-                        </option>
-                        <option value="Private Chauffeur">
-                          Private Chauffeur
-                        </option>
-                        <option value="Luxury SUV Transportation">
-                          Luxury SUV Transportation
-                        </option>
-                        <option value="Business Travel">Business Travel</option>
-                        <option value="Special Event">Special Event</option>
-                      </select>
-                    </div>
-                    <div class="col-12 mb-3">
-                      <label for="rf-equipment"
-                        >Special requests and travel equipment
-                        <span>(optional)</span></label
-                      >
-                      <select
-                        id="rf-equipment"
-                        name="equipment"
-                        class="form-control"
-                      >
-                        <option value="">None</option>
-                        <option value="Child Car Seat">Child car seat</option>
-                        <option
-                          value="Portable Step Stool (For Easier Vehicle Entry &amp; Exit)"
-                        >
-                          Portable step stool (for easier entry and exit)
-                        </option>
-                        <option value="Bicycle Rack">Bicycle rack</option>
-                        <option value="Ski &amp; Snowboard Rack">
-                          Ski and snowboard rack
-                        </option>
-                        <option value="Surfboard Rack">Surfboard rack</option>
-                        <option value="other">Something else</option>
-                      </select>
-                    </div>
-                    <div id="bike-count" class="col-12" hidden>
-                      <div class="col-12 mb-3">
-                        <label for="rf-bike_count">How many bikes?</label>
-                        <select
-                          id="rf-bike_count"
-                          name="bike_count"
-                          class="form-control"
-                          required
-                        >
-                          <option value="">Choose one</option>
-                          <option value="1">1</option>
-                          <option value="2">2</option>
-                          <option value="3">3</option>
-                          <option value="4">4</option>
-                        </select>
-                      </div>
-                    </div>
-                    <div id="ski-count" class="col-12" hidden>
-                      <div class="col-12 mb-3">
-                        <label for="rf-ski_count"
-                          >How many skis or snowboards?</label
-                        >
-                        <select
-                          id="rf-ski_count"
-                          name="ski_count"
-                          class="form-control"
-                          required
-                        >
-                          <option value="">Choose one</option>
-                          <option value="1">1</option>
-                          <option value="2">2</option>
-                          <option value="3">3</option>
-                          <option value="4">4</option>
-                          <option value="5">5</option>
-                          <option value="6">6</option>
-                        </select>
-                      </div>
-                    </div>
-                    <div id="other-request" class="col-12" hidden>
-                      <div class="col-12 mb-3">
-                        <label for="rf-other_request">What do you need?</label>
-                        <input
-                          type="text"
-                          id="rf-other_request"
-                          name="other_request"
-                          class="form-control"
-                          required
-                        />
-                      </div>
-                    </div>
-                  </div>
-
-                  <p class="booking-error" role="alert" hidden>
-                    Your request could not be sent. Check your internet
-                    connection and try again, or call
-                    <a href="tel:+13512012581">(351) 201-2581</a>.
-                  </p>
-
-                  <button type="submit" class="submit-btn">
-                    <span>Request Ride</span>
-                    <i class="bi bi-send-fill" aria-hidden="true"></i>
-                  </button>
-
-                  <noscript>
-                    <p class="booking-error">
-                      This form needs JavaScript. You can also use our
-                      <a
-                        href="https://docs.google.com/forms/d/e/1FAIpQLSdDfvepFXKKc2KBPg6l9vyUmAcKDWZB5Eao8sIrb5hki4qqow/viewform"
-                        >online form</a
-                      >
-                      or call (351) 201-2581.
-                    </p>
-                  </noscript>
-                </form>
-
-                <div id="ride-quote" class="ride-quote" tabindex="-1" hidden>
-                  <h4>Your price</h4>
-                  <ul class="quote-lines"></ul>
-                  <div class="quote-total">
-                    <span>Total</span>
-                    <strong></strong>
-                  </div>
-                  <ul class="quote-notes"></ul>
-                  <p class="booking-error quote-error" role="alert" hidden></p>
-                  <div class="quote-actions">
-                    <button type="button" class="submit-btn quote-book">
-                      <span>Book &amp; Pay</span>
-                      <i class="bi bi-lock-fill" aria-hidden="true"></i>
-                    </button>
-                    <button type="button" class="quote-edit">
-                      Change trip details
-                    </button>
-                  </div>
-                  <details class="quote-policy">
-                    <summary>
-                      By booking, you agree to our cancellation policy
-                    </summary>
-                    <ul>
-                      <li>24 hours or more before pickup: free.</li>
-                      <li>
-                        4 to 24 hours before pickup: 50% of the quoted price.
-                      </li>
-                      <li>
-                        Less than 4 hours before pickup, or no-show: 100% of
-                        the quoted price.
-                      </li>
-                      <li>
-                        Booked less than 24 hours ahead? You can cancel free
-                        within 30 minutes of our confirmation.
-                      </li>
-                      <li>
-                        Flight delayed or canceled by the airline? No
-                        cancellation fee. Please tell us as soon as you know.
-                      </li>
-                      <li>
-                        If we cancel, including for unsafe weather, you pay
-                        nothing.
-                      </li>
-                    </ul>
-                    <p>
-                      A no-show means we couldn't reach you within 30 minutes
-                      of your pickup time, or within 60 minutes of your flight
-                      landing. To cancel, call or text
-                      <a href="tel:+13512012581">(351) 201-2581</a>.
-                    </p>
-                  </details>
-                  <p class="quote-secure">
-                    <i class="bi bi-shield-lock" aria-hidden="true"></i>
-                    Secure payment by Square. We never see your card number.
-                  </p>
-                </div>
-
-                <div
-                  id="ride-paid"
-                  class="booking-success"
-                  tabindex="-1"
-                  hidden
-                >
-                  <h4>Payment received, thank you!</h4>
-                  <p>
-                    Your ride is booked. Square has emailed your receipt, and
-                    your ride confirmation will arrive by email within a few
-                    minutes. Questions? Call
-                    <a href="tel:+13512012581">(351) 201-2581</a>.
-                  </p>
-                </div>
-
-                <div
-                  id="ride-success"
-                  class="booking-success"
-                  tabindex="-1"
-                  hidden
-                >
-                  <h4>Thank you for your ride request</h4>
-                  <p>
-                    Check your email in the next few minutes for your
-                    confirmation. If we need to check your time with you, we
-                    will reach out soon. Questions? Call
-                    <a href="tel:+13512012581">(351) 201-2581</a>.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-      <!-- /Contact / Booking Section -->
     </main>
 
     <footer id="footer" class="footer position-relative dark-background">

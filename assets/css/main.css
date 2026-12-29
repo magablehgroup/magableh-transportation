@@ -5035,3 +5035,83 @@ section,
     height: 46px;
   }
 }
+
+/*--------------------------------------------------------------
+# Booking form at the top of the page
+--------------------------------------------------------------*/
+.hero.hero-booking {
+  padding: 110px 0 70px;
+  background:
+    linear-gradient(180deg, rgba(5, 7, 30, 0.72) 0%, rgba(5, 7, 30, 0.82) 45%, var(--background-color) 100%),
+    url("../img/misc/home.png") center 30% / cover no-repeat;
+}
+
+.hero.hero-booking .hero-content {
+  max-width: 760px;
+  margin: 0 auto 2rem;
+}
+
+.hero.hero-booking .hero-content h1 {
+  font-size: 2.8rem;
+  margin-bottom: 1rem;
+}
+
+.hero.hero-booking .hero-content p {
+  margin-bottom: 1.25rem;
+}
+
+.hero.hero-booking .hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.75rem 1.75rem;
+}
+
+.hero.hero-booking .hero-meta .hero-rating {
+  margin-top: 0;
+}
+
+.hero.hero-booking .hero-call {
+  color: var(--heading-color);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.hero.hero-booking .hero-call i {
+  color: var(--accent-color);
+  margin-right: 0.35rem;
+}
+
+.hero.hero-booking .contact {
+  background: none;
+  position: relative;
+  z-index: 2;
+  scroll-margin-top: 90px;
+}
+
+@media (max-width: 768px) {
+  .hero.hero-booking {
+    padding: 70px 0 40px;
+  }
+
+  .hero.hero-booking .hero-content {
+    margin-bottom: 1.5rem;
+  }
+
+  .hero.hero-booking .contact .form-header .header-icon {
+    display: none;
+  }
+
+  .hero.hero-booking .hero-content h1 {
+    font-size: 2rem;
+  }
+
+  .hero.hero-booking .hero-content p {
+    font-size: 1rem;
+  }
+
+  .hero.hero-booking .contact .contact-form-card {
+    padding: 24px 18px;
+  }
+}
