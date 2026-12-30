@@ -6,7 +6,7 @@
  */
 export const PRICES = {
   // Rides that stay inside homeState.
-  startingFee: 55, // every point-to-point ride
+  startingFee: 85, // every point-to-point ride
   perMile: 3.75,
   minimumFare: 120, // a point-to-point ride never costs less than this
 
