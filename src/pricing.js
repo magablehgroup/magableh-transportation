@@ -5,9 +5,18 @@
  * website quotes the new price within a minute or two. Amounts are dollars.
  */
 export const PRICES = {
-  startingFee: 85, // every point-to-point ride
-  perMile: 4.5,
+  // Rides that stay inside homeState.
+  startingFee: 55, // every point-to-point ride
+  perMile: 3.75,
   minimumFare: 120, // a point-to-point ride never costs less than this
+
+  // Rides whose pickup, drop-off or a stop is in another state.
+  homeState: "MA",
+  outOfState: {
+    startingFee: 85,
+    perMile: 4.5,
+    minimumFare: 120,
+  },
 
   hourlyRate: 125, // "Hourly" trips: the chauffeur stays with the customer
   hourlyMinimum: 3, // hours
@@ -27,7 +36,7 @@ export const PRICES = {
 
   gratuityRate: 0, // on the ride fares and surcharges, own line; 0 means none
 
-  nightRate: 0.2, // pickups from nightStart until nightEnd
+  nightRate: 0.1, // pickups from nightStart until nightEnd
   nightStart: "22:00",
   nightEnd: "06:00",
   weekendRate: 0, // Saturday and Sunday pickups; 0 means no extra
@@ -42,6 +51,7 @@ export const NOTES = [
  * legs: [{ label, from, to, date, time, miles, minutes, airport }]
  *   label   "Ride" or "Return ride"
  *   airport true when the leg starts or ends at an airport
+ *   states  the states of the leg's pickup, drop-off and stops, e.g. ["MA", "NY"]
  * booking: { trip, hours, stops, equipment, other_request }
  * Returns { lines: [{ label, amount }], total, notes } with amounts in cents.
  */
@@ -61,8 +71,11 @@ export function priceRide(legs, booking, prices = PRICES) {
       fare = hours * prices.hourlyRate;
       add(`${leg.label}: ${hours} hours with your chauffeur, from ${leg.from}`, fare, true);
     } else {
-      fare = Math.max(prices.startingFee + prices.perMile * leg.miles, prices.minimumFare);
-      add(`${leg.label}: ${leg.from} to ${leg.to} (${leg.miles.toFixed(1)} mi)`, fare, true);
+      const away = isOutOfState(leg, prices);
+      const r = away ? { ...prices, ...prices.outOfState } : prices;
+      fare = Math.max(r.startingFee + r.perMile * leg.miles, r.minimumFare);
+      const where = away ? ", out of state" : "";
+      add(`${leg.label}: ${leg.from} to ${leg.to} (${leg.miles.toFixed(1)} mi${where})`, fare, true);
     }
 
     if (prices.nightRate && isNight(leg.time, prices))
@@ -90,6 +103,10 @@ export function priceRide(legs, booking, prices = PRICES) {
     notes.push(`We will confirm "${booking.other_request}" with you; any cost is added separately.`);
 
   return { lines, total: lines.reduce((sum, l) => sum + l.amount, 0), notes };
+}
+
+export function isOutOfState(leg, prices = PRICES) {
+  return Boolean(prices.outOfState && leg.states?.some((st) => st && st !== prices.homeState));
 }
 
 function extraLabel(equipment) {

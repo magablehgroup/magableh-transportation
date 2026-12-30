@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { priceRide as priceWith, holidayName, isNight, PRICES } from "../src/pricing.js";
 
 // The math tests run with a fee and gratuity switched on, so both stay tested.
-const TEST_PRICES = { ...PRICES, airportFee: 15, gratuityRate: 0.2 };
+const TEST_PRICES = { ...PRICES, startingFee: 85, perMile: 4.5, minimumFare: 120, airportFee: 15, gratuityRate: 0.2, nightRate: 0.2 };
 const priceRide = (legs, booking) => priceWith(legs, booking, TEST_PRICES);
 
 const leg = (o) => ({ label: "Ride", from: "A", to: "B", date: "2027-03-10", time: "12:00", miles: 10, minutes: 20, airport: false, ...o });
@@ -60,7 +60,18 @@ test("holidays and night window", () => {
 });
 
 test("live prices: no gratuity and no airport fee", () => {
-  const q = priceWith([leg({ miles: 20, airport: true })], { trip: "One-Way Trip", equipment: "" });
-  assert.deepEqual(q.lines.map((l) => l.label), ["Ride: A to B (20.0 mi)"]);
-  assert.equal(q.total, Math.round((PRICES.startingFee + PRICES.perMile * 20) * 100));
+  const q = priceWith([leg({ miles: 40, airport: true, states: ["MA", "MA"] })], { trip: "One-Way Trip", equipment: "" });
+  assert.deepEqual(q.lines.map((l) => l.label), ["Ride: A to B (40.0 mi)"]);
+  assert.equal(q.total, Math.round((PRICES.startingFee + PRICES.perMile * 40) * 100));
+});
+
+test("rides that leave Massachusetts use the out-of-state prices", () => {
+  const o = PRICES.outOfState;
+  const q = priceWith([leg({ miles: 210, states: ["MA", "NY"] })], { trip: "One-Way Trip", equipment: "" });
+  assert.equal(q.total, Math.round((o.startingFee + o.perMile * 210) * 100));
+  assert.match(q.lines[0].label, /out of state/);
+  const viaStop = priceWith([leg({ miles: 1, states: ["MA", "MA", "NH"] })], { trip: "One-Way Trip", equipment: "" });
+  assert.equal(viaStop.total, o.minimumFare * 100);
+  const home = priceWith([leg({ miles: 1, states: ["MA", "MA"] })], { trip: "One-Way Trip", equipment: "" });
+  assert.equal(home.total, PRICES.minimumFare * 100);
 });

@@ -153,6 +153,7 @@ async function leg(label, fromText, toText, from, to, date, time, env, stops = [
   return {
     label, from: short(fromText), to: short(toText), date, time, miles, minutes,
     airport: from.airport || to.airport || stops.some((s) => s.airport),
+    states: [from.state, to.state, ...stops.map((s) => s.state)],
   };
 }
 
@@ -183,6 +184,7 @@ async function findPlace(text, what, env, placeId) {
   return {
     address: place.formatted_address,
     placeId: place.place_id,
+    state,
     airport: place.types.includes("airport") || looksLikeAirport(text) || looksLikeAirport(place.formatted_address),
   };
 }
