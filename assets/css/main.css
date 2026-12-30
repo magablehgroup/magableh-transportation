@@ -5233,3 +5233,78 @@ section,
 .business .contact {
   background: none;
 }
+
+/*--------------------------------------------------------------
+# Service pages (Logan, JFK, private jet, chauffeur, executive, hourly)
+--------------------------------------------------------------*/
+.seo-page .seo-lead {
+  font-size: 1.15rem;
+  margin: 0.75rem 0 1.25rem;
+}
+
+.seo-page .seo-cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin: 1.25rem 0 0.5rem;
+}
+
+.seo-page .seo-cta-end {
+  margin-top: 2.5rem;
+  padding: 1.5rem;
+  border-radius: 12px;
+  background: var(--surface-color);
+}
+
+.seo-page .seo-cta-end p {
+  width: 100%;
+  margin: 0;
+}
+
+.seo-page .seo-btn {
+  display: inline-block;
+  padding: 12px 26px;
+  border-radius: 50px;
+  background: var(--accent-color);
+  color: var(--contrast-color);
+  font-family: var(--nav-font);
+  font-weight: 500;
+}
+
+.seo-page .seo-btn:hover {
+  color: var(--contrast-color);
+  background: color-mix(in srgb, var(--accent-color), white 12%);
+}
+
+.seo-page .seo-btn-outline {
+  background: transparent;
+  border: 1px solid color-mix(in srgb, var(--default-color), transparent 60%);
+  color: var(--default-color);
+}
+
+.seo-page .seo-btn-outline:hover {
+  background: var(--surface-color);
+}
+
+.seo-page .seo-faq {
+  background: var(--surface-color);
+  border-radius: 10px;
+  padding: 14px 18px;
+  margin-bottom: 10px;
+}
+
+.seo-page .seo-faq summary {
+  cursor: pointer;
+  font-weight: 500;
+  color: var(--heading-color);
+}
+
+.seo-page .seo-faq p {
+  margin: 10px 0 0;
+}
+
+.seo-page .seo-more {
+  margin-top: 2rem;
+  line-height: 2;
+}
