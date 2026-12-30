@@ -336,6 +336,37 @@
                           <option value="6">6</option>
                         </select>
                       </div>
+                      <div class="col-md-6 mb-3">
+                        <label for="rf-bags">Number of bags</label>
+                        <select id="rf-bags" name="bags" class="form-control" required>
+                          <option value="">Choose one</option>
+                          <option value="0">0</option>
+                          <option value="1">1</option>
+                          <option value="2">2</option>
+                          <option value="3">3</option>
+                          <option value="4">4</option>
+                          <option value="5">5</option>
+                          <option value="6">6</option>
+                          <option value="7">7</option>
+                          <option value="8">8</option>
+                          <option value="9">9</option>
+                          <option value="10">10</option>
+                        </select>
+                        <small class="form-hint">Suitcases and carry-ons, so we plan the space.</small>
+                      </div>
+                      <div class="col-md-6 mb-3">
+                        <label for="rf-flight">Flight number (optional)</label>
+                        <input
+                          type="text"
+                          id="rf-flight"
+                          name="flight"
+                          class="form-control"
+                          maxlength="12"
+                          placeholder="e.g. B6 1234"
+                          autocomplete="off"
+                        />
+                        <small class="form-hint">For airport pickups, so we can track your flight.</small>
+                      </div>
                       <div id="hourly-hours" class="col-12" hidden>
                         <div class="col-12 mb-3">
                           <label for="rf-hours">How many hours?</label>
@@ -601,6 +632,8 @@
                     <p class="quote-secure">
                       <i class="bi bi-shield-lock" aria-hidden="true"></i>
                       Secure payment by Square. We never see your card number.
+                      <a href="/terms.html" target="_blank">Terms</a> ·
+                      <a href="/privacy.html" target="_blank">Privacy</a>
                     </p>
                   </div>
 
@@ -1618,6 +1651,10 @@
         <p>
           © 2026 <strong class="px-1 sitename">Magableh Group LLC</strong>
           <span>All rights reserved.</span>
+        </p>
+        <p class="legal-links">
+          <a href="/privacy.html">Privacy Policy</a> ·
+          <a href="/terms.html">Terms of Service</a>
         </p>
       </div>
     </footer>

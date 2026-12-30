@@ -27,14 +27,11 @@ export function googleFormAnswers(ride) {
     add(id + "_minute", minute);
   };
 
-  // The Google Form has no hourly option, so an hourly booking is sent as a
-  // one-way trip with the hours written next to the drop-off location.
   const hourly = ride.trip === "Hourly";
   const stops = [ride.stop_1, ride.stop_2, ride.stop_3].filter(Boolean);
   // The Google Form has no questions for these, so they go with the drop-off.
   let dropoff = ride.dropoff_location;
   if (stops.length) dropoff += ` (Stops on the way: ${stops.join("; ")})`;
-  if (hourly) dropoff += ` (Hourly service: ${ride.hours} hours)`;
   // Paid on the website: tells the Google Form automation not to ask for payment.
   if (ride.booking) dropoff += ` (Paid online, booking ${ride.booking})`;
 
@@ -46,7 +43,10 @@ export function googleFormAnswers(ride) {
   add("1373029526", ride.email);
   add("507164029", ride.pickup_location);
   add("608917184", dropoff);
-  add("1879706732", hourly ? "One-Way Trip" : ride.trip);
+  // Pickup date and time are on the first page, before the trip type.
+  addDate("376249933", ride.pickup_date);
+  addTime("2066375753", ride.pickup_time);
+  add("1879706732", hourly ? "Hourly (chauffeur stays with you)" : ride.trip);
 
   if (ride.trip === "Round Trip") {
     pages.push(1);
@@ -57,9 +57,10 @@ export function googleFormAnswers(ride) {
   }
 
   pages.push(2);
-  addDate("376249933", ride.pickup_date);
-  addTime("2066375753", ride.pickup_time);
   add("1145011044", ride.passengers);
+  add("1995468962", ride.bags);
+  add("1169044446", ride.flight);
+  if (hourly) add("417450197", ride.hours);
   add("1599227782", ride.service_type);
 
   const equipment = ride.equipment;

@@ -76,10 +76,13 @@ const FIELDS = [
   "pickup_date", "pickup_time", "return_date", "return_time", "return_pickup",
   "return_dropoff", "passengers", "service_type", "equipment", "other_request",
   "ski_count", "bike_count", "source", "stops", "stop_1", "stop_2", "stop_3",
+  "bags", "flight",
   // Google place IDs of the addresses picked from the suggestions.
   ...ADDRESSES.map((f) => f + "_place"),
 ];
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
+// Online bookings need this much notice; sooner rides are arranged by phone.
+const NOTICE_HOURS = 3;
 const TIME = /^\d{2}:\d{2}$/;
 
 async function readRide(request) {
@@ -114,6 +117,17 @@ async function readRide(request) {
     const h = Number(ride.hours);
     need(Number.isInteger(h) && h >= 1 && h <= 24, "Please choose how many hours you need.");
   }
+  if (ride.bags) {
+    const b = Number(ride.bags);
+    need(Number.isInteger(b) && b >= 0 && b <= 12, "Please choose how many bags you have.");
+  }
+  ride.flight = ride.flight.toUpperCase().replace(/\s+/g, " ");
+  need(/^[A-Z0-9 -]{0,12}$/.test(ride.flight), "Please check the flight number (for example AA 1234).");
+  // Google Form requests are checked against the calendar by the owner's
+  // automation instead, so the notice rule is for the website only.
+  if (ride.source !== "form")
+    need(bostonTime(ride.pickup_date, ride.pickup_time) >= Date.now() + NOTICE_HOURS * 3600_000,
+      `Online booking needs at least ${NOTICE_HOURS} hours' notice. For a sooner ride, call or text (351) 201-2581.`);
   return ride;
 }
 
@@ -194,7 +208,13 @@ const waypoint = (p) => (p.placeId ? { placeId: p.placeId } : { address: p.addre
 // The pickup as an RFC 3339 time, read as Boston time; "" if it is not in the
 // future, since Google only predicts traffic for times to come.
 export function departure(date, time, now = Date.now()) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date || "") || !/^\d{2}:\d{2}$/.test(time || "")) return "";
+  const when = bostonTime(date, time);
+  return when > now + 60_000 ? new Date(when).toISOString() : "";
+}
+
+/** A "YYYY-MM-DD" date and "HH:MM" time in Boston, as milliseconds (NaN if invalid). */
+export function bostonTime(date, time) {
+  if (!DATE.test(date || "") || !TIME.test(time || "")) return NaN;
   const [y, m, d] = date.split("-").map(Number);
   const [h, mi] = time.split(":").map(Number);
   const asUtc = Date.UTC(y, m - 1, d, h, mi);
@@ -202,8 +222,7 @@ export function departure(date, time, now = Date.now()) {
     timeZone: "America/New_York", hourCycle: "h23", year: "numeric", month: "numeric",
     day: "numeric", hour: "numeric", minute: "numeric" }).formatToParts(asUtc).map((p) => [p.type, p.value]));
   const shown = Date.UTC(+parts.year, parts.month - 1, +parts.day, +parts.hour, +parts.minute);
-  const when = asUtc + (asUtc - shown); // shift by Boston's offset from UTC that day
-  return when > now + 60_000 ? new Date(when).toISOString() : "";
+  return asUtc + (asUtc - shown); // shift by Boston's offset from UTC that day
 }
 
 // Driving distance and time. With a departure time, the time is Google's

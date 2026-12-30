@@ -71,8 +71,14 @@ function start() {
 
   function checkTimes() {
     const pickup = new Date(value("pickup_date") + "T" + value("pickup_time"));
+    // Matches NOTICE_HOURS in src/worker.js.
+    const soon = new Date(Date.now() + 3 * 60 * 60 * 1000);
     field("pickup_time").setCustomValidity(
-      pickup < new Date() ? "Please choose a pickup time in the future." : ""
+      pickup < new Date()
+        ? "Please choose a pickup time in the future."
+        : pickup < soon
+          ? "Online booking needs at least 3 hours' notice. For a sooner ride, call or text (351) 201-2581."
+          : ""
     );
     const back = new Date(value("return_date") + "T" + value("return_time"));
     field("return_time").setCustomValidity(

@@ -55,6 +55,27 @@ test("pickup time is sent to Google as Boston time, for traffic", async () => {
   assert.equal(body.departureTime, "2099-02-10T13:00:00.000Z");
 });
 
+test("online bookings need 3 hours' notice; Google Form requests don't", async () => {
+  const soon = new Date(Date.now() + 60 * 60 * 1000);
+  const parts = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hourCycle: "h23",
+    year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }).formatToParts(soon).map((p) => [p.type, p.value]));
+  const inAnHour = { pickup_date: `${parts.year}-${parts.month}-${parts.day}`, pickup_time: `${parts.hour}:${parts.minute}` };
+  const res = await post("/api/quote", { ...ride, ...inAnHour });
+  assert.equal(res.status, 400);
+  assert.match((await res.json()).error, /3 hours' notice/);
+  const form = await post("/api/quote", { ...ride, ...inAnHour, source: "form" });
+  assert.equal(form.status, 200);
+});
+
+test("flight number and bags are checked", async () => {
+  const bad = await post("/api/quote", { ...ride, flight: "AA123; drop table" });
+  assert.equal(bad.status, 400);
+  const tooMany = await post("/api/quote", { ...ride, bags: "40" });
+  assert.equal(tooMany.status, 400);
+  const ok = await post("/api/quote", { ...ride, flight: "b6 1234", bags: "3" });
+  assert.equal(ok.status, 200);
+});
+
 test("non-api requests go to the website files", async () => {
   const res = await worker.fetch(new Request("https://x.com/index.html"), env);
   assert.equal(await res.text(), "asset");
@@ -130,11 +151,18 @@ test("confirm sends the Google Form once, only when paid", async () => {
   assert.equal(calls.filter((c) => c.url.includes("docs.google.com")).length, 0);
 });
 
-test("hourly bookings are sent as one-way with the hours noted", async () => {
+test("hourly, hours, bags and flight go to their own Google Form questions", async () => {
   const { googleFormAnswers } = await import("../assets/js/ride-answers.js");
-  const a = googleFormAnswers({ ...ride, trip: "Hourly", hours: "4" });
-  assert.equal(a.get("entry.1879706732"), "One-Way Trip");
-  assert.match(a.get("entry.608917184"), /Hourly service: 4 hours/);
+  const a = googleFormAnswers({ ...ride, trip: "Hourly", hours: "4", bags: "3", flight: "B6 1234" });
+  assert.equal(a.get("entry.1879706732"), "Hourly (chauffeur stays with you)");
+  assert.equal(a.get("entry.417450197"), "4");
+  assert.equal(a.get("entry.1995468962"), "3");
+  assert.equal(a.get("entry.1169044446"), "B6 1234");
+  assert.equal(a.get("entry.608917184"), ride.dropoff_location);
+  assert.equal(a.get("entry.376249933_year"), "2027");
+  const oneWay = googleFormAnswers({ ...ride, bags: "0" });
+  assert.equal(oneWay.get("entry.1995468962"), "0");
+  assert.equal(oneWay.get("entry.417450197"), null);
 });
 
 test("address suggestions come back short and simple", async () => {
