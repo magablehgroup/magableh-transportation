@@ -1,0 +1,8 @@
+# Old Netlify copy of the site (magableh-transportation.netlify.app).
+# Online prices and booking only work on the real domain, so every visit
+# here is sent there permanently (301). Cloudflare ignores this file.
+[[redirects]]
+  from = "/*"
+  to = "https://magablehtransportation.com/:splat"
+  status = 301
+  force = true
