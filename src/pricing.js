@@ -16,9 +16,9 @@ export const PRICES = {
   // Rides whose pickup, drop-off or a stop is in another state.
   homeState: "MA",
   outOfState: {
-    startingFee: 85,
-    perMile: 4.5,
-    perMinute: 0,
+    startingFee: 95,
+    perMile: 2.25,
+    perMinute: 2,
     minimumFare: 120,
   },
 

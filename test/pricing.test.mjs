@@ -69,11 +69,11 @@ test("live prices: no gratuity and no airport fee", () => {
 test("rides that leave Massachusetts use the out-of-state prices", () => {
   const o = PRICES.outOfState;
   const q = priceWith([leg({ miles: 210, states: ["MA", "NY"] })], { trip: "One-Way Trip", equipment: "" });
-  assert.equal(q.total, Math.round((o.startingFee + o.perMile * 210) * 100));
+  assert.equal(q.total, Math.round((o.startingFee + o.perMile * 210 + o.perMinute * 20) * 100));
   assert.match(q.lines[0].label, /out of state/);
-  const viaStop = priceWith([leg({ miles: 1, states: ["MA", "MA", "NH"] })], { trip: "One-Way Trip", equipment: "" });
+  const viaStop = priceWith([leg({ miles: 1, minutes: 2, states: ["MA", "MA", "NH"] })], { trip: "One-Way Trip", equipment: "" });
   assert.equal(viaStop.total, o.minimumFare * 100);
-  const home = priceWith([leg({ miles: 1, states: ["MA", "MA"] })], { trip: "One-Way Trip", equipment: "" });
+  const home = priceWith([leg({ miles: 1, minutes: 2, states: ["MA", "MA"] })], { trip: "One-Way Trip", equipment: "" });
   assert.equal(home.total, PRICES.minimumFare * 100);
 });
 
