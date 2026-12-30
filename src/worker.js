@@ -191,6 +191,9 @@ async function findPlace(text, what, env, placeId) {
 
 const waypoint = (p) => (p.placeId ? { placeId: p.placeId } : { address: p.address });
 
+// Share of Google's predicted traffic delay that is charged (see drive()).
+const TRAFFIC_SHARE = 0.5;
+
 // The pickup as an RFC 3339 time, read as Boston time; "" if it is not in the
 // future, since Google only predicts traffic for times to come.
 export function departure(date, time, now = Date.now()) {
@@ -214,7 +217,7 @@ async function drive(from, to, env, stops = [], departureTime = "") {
     headers: {
       "content-type": "application/json",
       "X-Goog-Api-Key": env.GOOGLE_MAPS_API_KEY,
-      "X-Goog-FieldMask": "routes.distanceMeters,routes.duration",
+      "X-Goog-FieldMask": "routes.distanceMeters,routes.duration,routes.staticDuration",
     },
     body: JSON.stringify({
       origin: waypoint(from),
@@ -230,9 +233,15 @@ async function drive(from, to, env, stops = [], departureTime = "") {
   if (!res.ok) throw new Error("Routes: " + JSON.stringify(data.error || data));
   const route = data.routes?.[0];
   if (!route) throw new Problem("We couldn't find a driving route between these places.", 422);
+  // Traffic predictions can run well over what drivers see on the day, so
+  // only part of the predicted delay counts: no-traffic time plus
+  // TRAFFIC_SHARE of the extra time Google expects.
+  const traffic = parseInt(route.duration, 10) || 0;
+  const free = parseInt(route.staticDuration, 10) || traffic;
+  const seconds = free + Math.max(traffic - free, 0) * TRAFFIC_SHARE;
   return {
     miles: (route.distanceMeters || 0) / 1609.344,
-    minutes: Math.round(parseInt(route.duration, 10) / 60),
+    minutes: Math.round(seconds / 60),
   };
 }
 
