@@ -191,9 +191,6 @@ async function findPlace(text, what, env, placeId) {
 
 const waypoint = (p) => (p.placeId ? { placeId: p.placeId } : { address: p.address });
 
-// Share of Google's predicted traffic delay that is charged (see drive()).
-const TRAFFIC_SHARE = 0.5;
-
 // The pickup as an RFC 3339 time, read as Boston time; "" if it is not in the
 // future, since Google only predicts traffic for times to come.
 export function departure(date, time, now = Date.now()) {
@@ -217,7 +214,7 @@ async function drive(from, to, env, stops = [], departureTime = "") {
     headers: {
       "content-type": "application/json",
       "X-Goog-Api-Key": env.GOOGLE_MAPS_API_KEY,
-      "X-Goog-FieldMask": "routes.distanceMeters,routes.duration,routes.staticDuration",
+      "X-Goog-FieldMask": "routes.distanceMeters,routes.duration",
     },
     body: JSON.stringify({
       origin: waypoint(from),
@@ -225,7 +222,9 @@ async function drive(from, to, env, stops = [], departureTime = "") {
       ...(stops.length && { intermediates: stops.map(waypoint) }),
       travelMode: "DRIVE",
       routingPreference: "TRAFFIC_AWARE_OPTIMAL",
-      trafficModel: "BEST_GUESS",
+      // BEST_GUESS ran far above what drivers see (Gloucester to Logan at
+      // 6:45 AM: 1 hr 15 min, Apple Maps 42 min); OPTIMISTIC is closer.
+      trafficModel: "OPTIMISTIC",
       ...(departureTime && { departureTime }),
     }),
   });
@@ -233,15 +232,9 @@ async function drive(from, to, env, stops = [], departureTime = "") {
   if (!res.ok) throw new Error("Routes: " + JSON.stringify(data.error || data));
   const route = data.routes?.[0];
   if (!route) throw new Problem("We couldn't find a driving route between these places.", 422);
-  // Traffic predictions can run well over what drivers see on the day, so
-  // only part of the predicted delay counts: no-traffic time plus
-  // TRAFFIC_SHARE of the extra time Google expects.
-  const traffic = parseInt(route.duration, 10) || 0;
-  const free = parseInt(route.staticDuration, 10) || traffic;
-  const seconds = free + Math.max(traffic - free, 0) * TRAFFIC_SHARE;
   return {
     miles: (route.distanceMeters || 0) / 1609.344,
-    minutes: Math.round(seconds / 60),
+    minutes: Math.round(parseInt(route.duration, 10) / 60),
   };
 }
 

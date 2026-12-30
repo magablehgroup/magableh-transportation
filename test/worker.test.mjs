@@ -51,18 +51,8 @@ test("pickup time is sent to Google as Boston time, for traffic", async () => {
   await post("/api/quote", { ...ride, pickup_date: "2099-02-10", pickup_time: "08:00" });
   const body = JSON.parse(calls.find((c) => c.url.includes("computeRoutes")).init.body);
   assert.equal(body.routingPreference, "TRAFFIC_AWARE_OPTIMAL");
+  assert.equal(body.trafficModel, "OPTIMISTIC");
   assert.equal(body.departureTime, "2099-02-10T13:00:00.000Z");
-});
-
-test("only half of the predicted traffic delay is charged", async () => {
-  const real = globalThis.fetch;
-  globalThis.fetch = async (url, init) => url.includes("computeRoutes")
-    ? Response.json({ routes: [{ distanceMeters: 32186.88, duration: "4800s", staticDuration: "2400s" }] })
-    : real(url, init);
-  try {
-    const q = await (await post("/api/quote", { ...ride, equipment: "" })).json();
-    assert.match(q.lines[0].label, /about 1 hr\)/); // 40 min free-flow + half of 40 min delay
-  } finally { globalThis.fetch = real; }
 });
 
 test("non-api requests go to the website files", async () => {
