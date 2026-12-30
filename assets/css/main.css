@@ -5173,3 +5173,63 @@ section,
 .footer .legal-links a:hover {
   color: var(--accent-color);
 }
+
+/*--------------------------------------------------------------
+# Business & Frequent Travelers
+--------------------------------------------------------------*/
+.business .biz-perks {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1.5rem;
+}
+
+.business .biz-perks li {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.business .biz-perks i {
+  flex: 0 0 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.35rem;
+  color: var(--accent-color);
+  background: color-mix(in srgb, var(--accent-color), transparent 88%);
+}
+
+.business .biz-perks h4 {
+  font-size: 1.1rem;
+  margin: 0 0 0.25rem;
+}
+
+.business .biz-perks p {
+  margin: 0;
+  color: color-mix(in srgb, var(--default-color), transparent 25%);
+}
+
+.business .biz-direct p {
+  margin-bottom: 0.6rem;
+  font-weight: 600;
+  color: var(--heading-color);
+}
+
+.business .biz-direct .btn {
+  border: 1px solid var(--accent-color);
+  color: var(--default-color);
+  border-radius: 50px;
+  padding: 0.45rem 1.1rem;
+  margin: 0 0.4rem 0.5rem 0;
+}
+
+.business .biz-direct .btn:hover {
+  background: var(--accent-color);
+  color: var(--contrast-color);
+}
+
+.business .contact {
+  background: none;
+}

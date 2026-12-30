@@ -120,6 +120,7 @@
             <li><a href="#services">Services</a></li>
             <li><a href="#fleet">Fleet</a></li>
             <li><a href="#why-us">Why Us</a></li>
+            <li><a href="#business">Business</a></li>
             <li><a href="#team">Owner</a></li>
             <li><a href="#reviews">Reviews</a></li>
             <li><a href="#contact">Book Your Ride</a></li>
@@ -1389,6 +1390,139 @@
       </section>
       <!-- /Why Us Section -->
 
+      <!-- Business Accounts Section -->
+      <section id="business" class="business section">
+        <div class="container section-title" data-aos="fade-up">
+          <h2>Business &amp; Frequent Travelers</h2>
+          <p>
+            Custom rates for companies, travel agencies, hotels, event planners
+            and anyone who rides with us often.
+          </p>
+        </div>
+
+        <div class="container">
+          <div class="row g-4 align-items-start">
+            <div class="col-lg-5" data-aos="fade-up" data-aos-delay="100">
+              <ul class="biz-perks">
+                <li>
+                  <i class="bi bi-tags" aria-hidden="true"></i>
+                  <div>
+                    <h4>Custom Rates</h4>
+                    <p>Pricing built around how often you ride and how many vehicles you need.</p>
+                  </div>
+                </li>
+                <li>
+                  <i class="bi bi-receipt" aria-hidden="true"></i>
+                  <div>
+                    <h4>Monthly Invoicing</h4>
+                    <p>Approved accounts get one invoice a month instead of paying ride by ride, with a receipt for every trip.</p>
+                  </div>
+                </li>
+                <li>
+                  <i class="bi bi-calendar-check" aria-hidden="true"></i>
+                  <div>
+                    <h4>Priority Scheduling</h4>
+                    <p>Your bookings come first, including early flights, late arrivals and last-minute changes.</p>
+                  </div>
+                </li>
+                <li>
+                  <i class="bi bi-people" aria-hidden="true"></i>
+                  <div>
+                    <h4>Book for Your Team or Clients</h4>
+                    <p>Assistants, agents and coordinators can book for travelers, with one direct contact for everything.</p>
+                  </div>
+                </li>
+              </ul>
+              <div class="biz-direct">
+                <p>Prefer to talk first?</p>
+                <a class="btn btn-outline" href="tel:+13512012581"><i class="bi bi-telephone"></i> Call</a>
+                <a class="btn btn-outline" href="sms:+13512012581"><i class="bi bi-chat-dots"></i> Text</a>
+                <a class="btn btn-outline" href="mailto:bookings@magablehgroup.com?subject=Business%20account"><i class="bi bi-envelope"></i> Email</a>
+              </div>
+            </div>
+
+            <div class="col-lg-7 contact" data-aos="fade-up" data-aos-delay="200">
+              <div class="contact-form-card">
+                <div class="form-header">
+                  <h3>Request a Business Account</h3>
+                  <p>Tell us about your travel. We reply within one business day.</p>
+                </div>
+                <form id="business-form" class="booking-form">
+                  <div class="row">
+                    <div class="col-md-6 mb-3">
+                      <label for="bf-company">Company or agency name</label>
+                      <input type="text" id="bf-company" name="company" class="form-control" autocomplete="organization" required />
+                    </div>
+                    <div class="col-md-6 mb-3">
+                      <label for="bf-name">Contact name</label>
+                      <input type="text" id="bf-name" name="name" class="form-control" autocomplete="name" required />
+                    </div>
+                    <div class="col-md-6 mb-3">
+                      <label for="bf-email">Email address</label>
+                      <input type="email" id="bf-email" name="email" class="form-control" autocomplete="email" required />
+                    </div>
+                    <div class="col-md-6 mb-3">
+                      <label for="bf-phone">Phone number</label>
+                      <input type="tel" id="bf-phone" name="phone" class="form-control" autocomplete="tel" required />
+                    </div>
+                    <div class="col-md-6 mb-3">
+                      <label for="bf-type">Type of client</label>
+                      <select id="bf-type" name="type" class="form-control" required>
+                        <option value="">Choose one</option>
+                        <option>Company</option>
+                        <option>Travel Agency</option>
+                        <option>Hotel</option>
+                        <option>Event Planner</option>
+                        <option>Frequent Traveler</option>
+                        <option>Other</option>
+                      </select>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                      <label for="bf-rides">Rides per month</label>
+                      <select id="bf-rides" name="rides" class="form-control" required>
+                        <option value="">Choose one</option>
+                        <option>1 to 4</option>
+                        <option>5 to 10</option>
+                        <option>11 to 20</option>
+                        <option>More than 20</option>
+                      </select>
+                    </div>
+                    <div class="col-12 mb-3">
+                      <label for="bf-invoice">Monthly invoicing?</label>
+                      <select id="bf-invoice" name="invoice" class="form-control" required>
+                        <option value="">Choose one</option>
+                        <option>Yes, invoice us monthly</option>
+                        <option>No, we will pay per ride</option>
+                        <option>Not sure yet</option>
+                      </select>
+                    </div>
+                    <div class="col-12 mb-3">
+                      <label for="bf-message">Tell us about your travel (optional)</label>
+                      <textarea id="bf-message" name="message" class="form-control" rows="3" maxlength="1500"
+                        placeholder="Typical trips, airports, number of travelers, special needs"></textarea>
+                    </div>
+                  </div>
+                  <p class="booking-error" id="business-error" role="alert" hidden>
+                    Your request could not be sent. Please check your connection and try again, or email
+                    <a href="mailto:bookings@magablehgroup.com">bookings@magablehgroup.com</a>.
+                  </p>
+                  <button type="submit" class="submit-btn"><span>Send Request</span></button>
+                </form>
+                <div id="business-success" class="booking-success" tabindex="-1" hidden>
+                  <h4>Thank you, we received your request</h4>
+                  <p>
+                    We will reply within one business day with a rate that fits your
+                    travel. Questions? Call or text
+                    <a href="tel:+13512012581">(351) 201-2581</a>.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <!-- /Business Accounts Section -->
+
       <!-- Team Section -->
       <section id="team" class="team section">
         <!-- Section Title -->
@@ -1682,6 +1816,7 @@
     <!-- Main JS File -->
     <script src="assets/js/main.js"></script>
     <script type="module" src="assets/js/booking-form.js"></script>
+    <script type="module" src="assets/js/business-form.js"></script>
     <script src="assets/js/google-reviews.js"></script>
   </body>
 </html>
