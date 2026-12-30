@@ -5115,3 +5115,9 @@ section,
     padding: 24px 18px;
   }
 }
+
+.quote-policy .quote-policy-title {
+  font-weight: 600;
+  margin: 0.75rem 0 0.25rem;
+  color: var(--heading-color);
+}

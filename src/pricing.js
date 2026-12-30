@@ -49,6 +49,7 @@ export const PRICES = {
 
 export const NOTES = [
   "Tolls and parking, if any, are billed at cost after your ride.",
+  "Waiting: 15 minutes free (30 minutes after your flight lands for airport pickups), then $1.50 per minute.",
 ];
 
 /**
