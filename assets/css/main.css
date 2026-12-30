@@ -5043,7 +5043,7 @@ section,
   padding: 110px 0 70px;
   background:
     linear-gradient(180deg, rgba(5, 7, 30, 0.72) 0%, rgba(5, 7, 30, 0.82) 45%, var(--background-color) 100%),
-    url("../img/misc/home.png") center 30% / cover no-repeat;
+    url("../img/misc/home.jpg") center 30% / cover no-repeat;
 }
 
 .hero.hero-booking .hero-content {
