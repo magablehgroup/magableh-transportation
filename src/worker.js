@@ -149,7 +149,7 @@ async function quote(ride, env) {
 }
 
 async function leg(label, fromText, toText, from, to, date, time, env, stops = []) {
-  const { miles, minutes } = await drive(from, to, env, stops);
+  const { miles, minutes } = await drive(from, to, env, stops, departure(date, time));
   return {
     label, from: short(fromText), to: short(toText), date, time, miles, minutes,
     airport: from.airport || to.airport || stops.some((s) => s.airport),
@@ -191,7 +191,24 @@ async function findPlace(text, what, env, placeId) {
 
 const waypoint = (p) => (p.placeId ? { placeId: p.placeId } : { address: p.address });
 
-async function drive(from, to, env, stops = []) {
+// The pickup as an RFC 3339 time, read as Boston time; "" if it is not in the
+// future, since Google only predicts traffic for times to come.
+export function departure(date, time, now = Date.now()) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date || "") || !/^\d{2}:\d{2}$/.test(time || "")) return "";
+  const [y, m, d] = date.split("-").map(Number);
+  const [h, mi] = time.split(":").map(Number);
+  const asUtc = Date.UTC(y, m - 1, d, h, mi);
+  const parts = Object.fromEntries(new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/New_York", hourCycle: "h23", year: "numeric", month: "numeric",
+    day: "numeric", hour: "numeric", minute: "numeric" }).formatToParts(asUtc).map((p) => [p.type, p.value]));
+  const shown = Date.UTC(+parts.year, parts.month - 1, +parts.day, +parts.hour, +parts.minute);
+  const when = asUtc + (asUtc - shown); // shift by Boston's offset from UTC that day
+  return when > now + 60_000 ? new Date(when).toISOString() : "";
+}
+
+// Driving distance and time. With a departure time, the time is Google's
+// traffic prediction for then (rush hour is slower than night).
+async function drive(from, to, env, stops = [], departureTime = "") {
   const res = await fetch("https://routes.googleapis.com/directions/v2:computeRoutes", {
     method: "POST",
     headers: {
@@ -204,7 +221,9 @@ async function drive(from, to, env, stops = []) {
       destination: waypoint(to),
       ...(stops.length && { intermediates: stops.map(waypoint) }),
       travelMode: "DRIVE",
-      routingPreference: "TRAFFIC_UNAWARE",
+      routingPreference: "TRAFFIC_AWARE_OPTIMAL",
+      trafficModel: "BEST_GUESS",
+      ...(departureTime && { departureTime }),
     }),
   });
   const data = await res.json();

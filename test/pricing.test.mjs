@@ -61,8 +61,9 @@ test("holidays and night window", () => {
 
 test("live prices: no gratuity and no airport fee", () => {
   const q = priceWith([leg({ miles: 40, airport: true, states: ["MA", "MA"] })], { trip: "One-Way Trip", equipment: "" });
-  assert.deepEqual(q.lines.map((l) => l.label), ["Ride: A to B (40.0 mi)"]);
-  assert.equal(q.total, Math.round((PRICES.startingFee + PRICES.perMile * 40) * 100));
+  assert.deepEqual(q.lines.map((l) => l.label), ["Ride: A to B (40.0 mi, about 20 min)"]);
+  const fare = Math.max(PRICES.startingFee + PRICES.perMile * 40 + PRICES.perMinute * 20, PRICES.minimumFare);
+  assert.equal(q.total, Math.round(fare * 100));
 });
 
 test("rides that leave Massachusetts use the out-of-state prices", () => {
@@ -74,4 +75,13 @@ test("rides that leave Massachusetts use the out-of-state prices", () => {
   assert.equal(viaStop.total, o.minimumFare * 100);
   const home = priceWith([leg({ miles: 1, states: ["MA", "MA"] })], { trip: "One-Way Trip", equipment: "" });
   assert.equal(home.total, PRICES.minimumFare * 100);
+});
+
+test("drive time is charged per minute, so traffic costs more", () => {
+  const p = { ...TEST_PRICES, startingFee: 50, perMile: 2, perMinute: 1, minimumFare: 0, gratuityRate: 0 };
+  const night = priceWith([leg({ miles: 30, minutes: 40 })], { trip: "One-Way Trip", equipment: "" }, p);
+  const rush = priceWith([leg({ miles: 30, minutes: 70 })], { trip: "One-Way Trip", equipment: "" }, p);
+  assert.equal(night.total, 15000);
+  assert.equal(rush.total, 18000);
+  assert.match(rush.lines[0].label, /about 1 hr 10 min/);
 });

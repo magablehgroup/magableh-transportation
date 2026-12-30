@@ -6,8 +6,11 @@
  */
 export const PRICES = {
   // Rides that stay inside homeState.
+  // fare = startingFee + perMile x miles + perMinute x minutes of driving,
+  // with the minutes Google predicts for that pickup time (traffic included).
   startingFee: 85, // every point-to-point ride
   perMile: 3.75,
+  perMinute: 0,
   minimumFare: 120, // a point-to-point ride never costs less than this
 
   // Rides whose pickup, drop-off or a stop is in another state.
@@ -15,6 +18,7 @@ export const PRICES = {
   outOfState: {
     startingFee: 85,
     perMile: 4.5,
+    perMinute: 0,
     minimumFare: 120,
   },
 
@@ -73,9 +77,11 @@ export function priceRide(legs, booking, prices = PRICES) {
     } else {
       const away = isOutOfState(leg, prices);
       const r = away ? { ...prices, ...prices.outOfState } : prices;
-      fare = Math.max(r.startingFee + r.perMile * leg.miles, r.minimumFare);
+      const mins = Number(leg.minutes) || 0;
+      fare = Math.max(r.startingFee + r.perMile * leg.miles + (r.perMinute || 0) * mins, r.minimumFare);
+      const time = mins ? `, about ${duration(mins)}` : "";
       const where = away ? ", out of state" : "";
-      add(`${leg.label}: ${leg.from} to ${leg.to} (${leg.miles.toFixed(1)} mi${where})`, fare, true);
+      add(`${leg.label}: ${leg.from} to ${leg.to} (${leg.miles.toFixed(1)} mi${time}${where})`, fare, true);
     }
 
     if (prices.nightRate && isNight(leg.time, prices))
@@ -112,6 +118,11 @@ export function isOutOfState(leg, prices = PRICES) {
 function extraLabel(equipment) {
   if (equipment.startsWith("Portable Step Stool")) return "Step stool";
   return equipment.replace("Child Car Seat", "Child car seat");
+}
+
+function duration(mins) {
+  const h = Math.floor(mins / 60), m = mins % 60;
+  return h ? `${h} hr${m ? ` ${m} min` : ""}` : `${m} min`;
 }
 
 function pct(rate) {

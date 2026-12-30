@@ -42,6 +42,18 @@ const post = (path, body) => worker.fetch(new Request("https://magablehtransport
 
 beforeEach(() => { calls.length = 0; });
 
+test("pickup time is sent to Google as Boston time, for traffic", async () => {
+  const { departure } = await import("../src/worker.js");
+  const now = Date.UTC(2027, 0, 1);
+  assert.equal(departure("2027-03-10", "08:00", now), "2027-03-10T13:00:00.000Z"); // winter, UTC-5
+  assert.equal(departure("2027-07-10", "08:00", now), "2027-07-10T12:00:00.000Z"); // summer, UTC-4
+  assert.equal(departure("2026-03-10", "08:00", now), ""); // past
+  await post("/api/quote", { ...ride, pickup_date: "2099-02-10", pickup_time: "08:00" });
+  const body = JSON.parse(calls.find((c) => c.url.includes("computeRoutes")).init.body);
+  assert.equal(body.routingPreference, "TRAFFIC_AWARE_OPTIMAL");
+  assert.equal(body.departureTime, "2099-02-10T13:00:00.000Z");
+});
+
 test("non-api requests go to the website files", async () => {
   const res = await worker.fetch(new Request("https://x.com/index.html"), env);
   assert.equal(await res.text(), "asset");
