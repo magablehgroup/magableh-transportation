@@ -8,10 +8,10 @@ export const PRICES = {
   // Rides that stay inside homeState.
   // fare = startingFee + perMile x miles + perMinute x minutes of driving,
   // with the minutes Google predicts for that pickup time (traffic included).
-  startingFee: 85, // every point-to-point ride
-  perMile: 3.75,
-  perMinute: 0,
-  minimumFare: 120, // a point-to-point ride never costs less than this
+  startingFee: 10, // every point-to-point ride
+  perMile: 1,
+  perMinute: 3.25,
+  minimumFare: 100, // a point-to-point ride never costs less than this
 
   // Rides whose pickup, drop-off or a stop is in another state.
   homeState: "MA",

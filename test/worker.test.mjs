@@ -66,7 +66,7 @@ test("config reports features", async () => {
 
 test("quote: 20 miles to the airport with a car seat", async () => {
   const q = await (await post("/api/quote", ride)).json();
-  assert.equal(q.total, (160 + 15) * 100); // $85 + 20 mi x $3.75 = $160, plus car seat
+  assert.equal(q.total, 12625); // $10 + 20 mi x $1 + 25 min x $3.25 = $111.25, plus car seat
   assert.ok(q.lines[0].label.includes("20.0 mi"));
 });
 
@@ -101,12 +101,12 @@ test("checkout creates a Square payment link with the ride in metadata", async (
   const call = calls.find((c) => c.url.includes("payment-links"));
   const body = JSON.parse(call.init.body);
   assert.equal(body.order.location_id, "L1");
-  assert.equal(body.order.line_items.reduce((s, l) => s + l.base_price_money.amount, 0), 17500);
+  assert.equal(body.order.line_items.reduce((s, l) => s + l.base_price_money.amount, 0), 12625);
   assert.equal(body.checkout_options.redirect_url, "https://magablehtransportation.com/?booking=paid#contact");
   let packed = ""; for (let i = 0; body.order.metadata["ride" + i]; i++) packed += body.order.metadata["ride" + i];
   assert.equal(JSON.parse(packed).name, "Test Rider");
   Object.values(body.order.metadata).forEach((v) => assert.ok(v.length <= 255));
-  squareOrder = { reference_id: body.order.reference_id, metadata: body.order.metadata, tenders: [{}], net_amount_due_money: { amount: 0 }, total_money: { amount: 17500 } };
+  squareOrder = { reference_id: body.order.reference_id, metadata: body.order.metadata, tenders: [{}], net_amount_due_money: { amount: 0 }, total_money: { amount: 12625 } };
 });
 
 test("confirm sends the Google Form once, only when paid", async () => {
