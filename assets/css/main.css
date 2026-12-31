@@ -5394,3 +5394,23 @@ section,
     font-size: 14px;
   }
 }
+
+/* Book Now button in the menu */
+@media (min-width: 1200px) {
+  .navmenu a.nav-book,
+  .navmenu a.nav-book:focus {
+    margin-left: 12px;
+    padding: 9px 22px;
+    border-radius: 999px;
+    background: var(--accent-color);
+    color: var(--contrast-color);
+  }
+  .navmenu a.nav-book:hover,
+  .navmenu a.nav-book.active {
+    color: var(--contrast-color);
+    background: color-mix(in srgb, var(--accent-color), white 12%);
+  }
+  .navmenu a.nav-book:before {
+    display: none;
+  }
+}

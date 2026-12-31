@@ -1,26 +1,17 @@
 /**
  * Google reviews.
- * Shows the business's rating and latest Google reviews in the #reviews section.
- * New reviews are written on Google (the "Write a Review" button), so every
- * review lives in one place and appears both on Google and on this page.
- *
- * Setup (once):
- *  1. GOOGLE_API_KEY: a Google Maps Platform key with "Maps JavaScript API"
- *     and "Places API (New)" turned on. Restrict it to this website's domain
- *     (HTTP referrers) in Google Cloud Console, since it is visible in the page.
- *  2. PLACE_ID: the business's Place ID (starts with "ChIJ"), found with
- *     https://developers.google.com/maps/documentation/places/web-service/place-id
- * Until both are filled in, the section still shows the review buttons.
+ * Shows the business's live Google rating and latest reviews in the #reviews
+ * section, from /api/reviews (src/worker.js), which asks Google with the
+ * server's key and caches the answer for 6 hours. New reviews are written on
+ * Google (the "Write a Review" button), so every review lives in one place.
  * Google returns at most 5 reviews; "See All Reviews on Google" shows the rest.
+ * If nothing comes back, the section keeps its rating and buttons.
  */
 (function () {
   "use strict";
 
-  const GOOGLE_API_KEY = "";
-  const PLACE_ID = "";
-
   const section = document.querySelector("#reviews");
-  if (!section || !GOOGLE_API_KEY || !PLACE_ID) return;
+  if (!section) return;
 
   const grid = section.querySelector(".reviews-grid");
   const score = section.querySelector(".reviews-score");
@@ -39,77 +30,61 @@
   }
 
   function card(review) {
-    const author = review.authorAttribution || {};
     const item = el("article", "review-card");
-
     const head = el("div", "review-head");
-    if (author.photoURI) {
+    if (/^https:\/\//.test(review.photo)) {
       const img = el("img", "review-photo");
-      img.src = author.photoURI;
+      img.src = review.photo;
       img.alt = "";
       img.loading = "lazy";
       img.referrerPolicy = "no-referrer";
       head.append(img);
     }
     const who = el("div");
-    const name = author.uri ? el("a", "review-name") : el("span", "review-name");
-    name.textContent = author.displayName || "Google user";
-    if (author.uri) {
-      name.href = author.uri;
+    const linked = /^https:\/\//.test(review.authorUrl);
+    const name = el(linked ? "a" : "span", "review-name", review.author);
+    if (linked) {
+      name.href = review.authorUrl;
       name.target = "_blank";
       name.rel = "noopener";
     }
-    who.append(name, el("div", "review-time", review.relativePublishTimeDescription || ""));
+    who.append(name, el("div", "review-time", review.when));
     head.append(who);
 
-    const rating = el("div", "review-stars", stars(review.rating || 0));
-    rating.setAttribute("aria-label", (review.rating || 0) + " out of 5 stars");
+    const rating = el("div", "review-stars", stars(review.rating));
+    rating.setAttribute("aria-label", review.rating + " out of 5 stars");
 
-    item.append(head, rating, el("p", "review-text", review.text || ""));
+    item.append(head, rating, el("p", "review-text", review.text));
     return item;
   }
 
   async function load() {
-    const { Place } = await google.maps.importLibrary("places");
-    const place = new Place({ id: PLACE_ID });
-    await place.fetchFields({
-      fields: ["rating", "userRatingCount", "reviews", "googleMapsURI"],
-    });
+    const res = await fetch("/api/reviews");
+    if (!res.ok) return;
+    const data = await res.json();
 
-    if (place.rating) {
-      score.querySelector(".reviews-average").textContent = place.rating.toFixed(1);
-      score.querySelector(".reviews-stars").textContent = stars(place.rating);
+    if (data.rating) {
+      const value = data.rating.toFixed(1);
+      score.querySelector(".reviews-average").textContent = value;
+      score.querySelector(".reviews-stars").textContent = stars(data.rating);
       score.querySelector(".reviews-count").textContent =
-        place.userRatingCount + " Google review" + (place.userRatingCount === 1 ? "" : "s");
-      const heroValue = document.querySelector(".hero-rating-value");
-      if (heroValue) heroValue.textContent = place.rating.toFixed(1);
-      const heroStars = document.querySelector(".hero-rating-stars");
-      if (heroStars) heroStars.textContent = stars(place.rating);
+        data.count + " Google review" + (data.count === 1 ? "" : "s");
+      document.querySelectorAll(".hero-rating-value").forEach((n) => (n.textContent = value));
+      document.querySelectorAll(".hero-rating-stars").forEach((n) => (n.textContent = stars(data.rating)));
     }
-    if (place.googleMapsURI) allLink.href = place.googleMapsURI;
+    if (/^https:\/\//.test(data.url || "")) allLink.href = data.url;
 
-    const reviews = (place.reviews || []).filter((r) => r.text);
-    reviews.forEach((r) => grid.append(card(r)));
-    section.querySelector(".reviews-attribution").hidden = reviews.length === 0;
+    const list = (data.reviews || []).filter((r) => r.text);
+    list.forEach((r) => grid.append(card(r)));
+    section.querySelector(".reviews-attribution").hidden = list.length === 0;
   }
 
-  // Load the Maps script only when the section is about to scroll into view.
-  function start() {
-    window.__initGoogleReviews = () => load().catch((e) => console.warn("Google reviews:", e));
-    const script = document.createElement("script");
-    script.src =
-      "https://maps.googleapis.com/maps/api/js?key=" +
-      encodeURIComponent(GOOGLE_API_KEY) +
-      "&v=weekly&loading=async&callback=__initGoogleReviews";
-    script.async = true;
-    document.head.append(script);
-  }
-
+  // Ask only when the section is about to scroll into view.
   const observer = new IntersectionObserver(
     (entries) => {
       if (entries.some((e) => e.isIntersecting)) {
         observer.disconnect();
-        start();
+        load().catch((e) => console.warn("Google reviews:", e));
       }
     },
     { rootMargin: "600px" }

@@ -331,7 +331,7 @@ def build(page):
 
     <footer class="footer position-relative dark-background">
       <div class="container copyright text-center py-4">
-        <p>© 2026 <strong class="px-1 sitename">Magableh Group LLC</strong> <span>All rights reserved.</span></p>
+        <p>© <span class="copyright-year">2026</span> <strong class="px-1 sitename">Magableh Group LLC</strong> <span>All rights reserved.</span></p>
         <p class="legal-links">
           <a href="/">Home</a> · <a href="/privacy">Privacy Policy</a> ·
           <a href="/terms">Terms of Service</a> ·
@@ -339,6 +339,7 @@ def build(page):
         </p>
       </div>
     </footer>
+    <script>document.querySelectorAll(".copyright-year").forEach(function(e){{e.textContent=new Date().getFullYear()}})</script>
   </body>
 </html>
 """

@@ -9,6 +9,7 @@
  *                       a payment link to customers who used the form)
  *   POST /api/confirm   after payment: checks Square, sends the Google Form
  *   POST /api/places    address suggestions while the customer types
+ *   GET  /api/reviews   the Google rating and latest reviews, for the home page
  *
  * Secrets, in Cloudflare > Workers > magableh-transportation > Settings >
  * Variables and Secrets (add each as type "Secret"). The Square location is
@@ -34,6 +35,7 @@ export default {
       if (route === "POST /api/checkout") return json(await checkout(await readRide(request), env, url));
       if (route === "POST /api/places") return json(await places(request, env));
       if (route === "POST /api/confirm") return json(await confirm(await request.json(), env));
+      if (route === "GET /api/reviews") return await reviews(env);
       return json({ error: "Not found" }, 404);
     } catch (e) {
       if (e instanceof Problem) return json({ error: e.message }, e.status);
@@ -311,6 +313,63 @@ async function places(request, env) {
         secondary: p.structuredFormat?.secondaryText?.text || "",
       })),
   };
+}
+
+// ---------------------------------------------------------------- reviews
+
+// The Google Business Profile, as in its Maps link (maps.google.com/?cid=...).
+const GOOGLE_CID = "9003031547898028765";
+const REVIEWS_CACHE_SECONDS = 6 * 60 * 60;
+
+/** Rating and up to 5 latest Google reviews, cached for 6 hours. */
+async function reviews(env) {
+  const cache = typeof caches !== "undefined" ? caches.default : null;
+  const key = new Request("https://magablehtransportation.com/api/reviews?v=1");
+  const hit = cache && (await cache.match(key));
+  if (hit) return hit;
+
+  let body = { reviews: [] };
+  if (env.GOOGLE_MAPS_API_KEY) {
+    const res = await fetch("https://places.googleapis.com/v1/places:searchText", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "X-Goog-Api-Key": env.GOOGLE_MAPS_API_KEY,
+        "X-Goog-FieldMask": "places.googleMapsUri,places.rating,places.userRatingCount,places.reviews",
+      },
+      body: JSON.stringify({
+        textQuery: "Magableh Transportation, Beverly, MA",
+        locationBias: { circle: { center: { latitude: 42.5584, longitude: -70.8800 }, radius: 50000 } },
+      }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) console.error("Reviews: " + JSON.stringify(data.error || data));
+    // Only our own listing, never another business with a similar name.
+    const place = (data.places || []).find((p) => String(p.googleMapsUri || "").includes("cid=" + GOOGLE_CID));
+    if (place) {
+      body = {
+        rating: place.rating || null,
+        count: place.userRatingCount || 0,
+        url: place.googleMapsUri,
+        reviews: (place.reviews || [])
+          .filter((r) => r.text?.text)
+          .map((r) => ({
+            author: r.authorAttribution?.displayName || "Google user",
+            authorUrl: r.authorAttribution?.uri || "",
+            photo: r.authorAttribution?.photoUri || "",
+            rating: r.rating || 0,
+            when: r.relativePublishTimeDescription || "",
+            text: r.text.text,
+          })),
+      };
+    }
+  }
+  const response = new Response(JSON.stringify(body), {
+    headers: { "content-type": "application/json", "cache-control": `public, max-age=${REVIEWS_CACHE_SECONDS}` },
+  });
+  // Cache only a real answer, so a Google hiccup is retried on the next visit.
+  if (cache && body.rating) await cache.put(key, response.clone());
+  return response;
 }
 
 // ---------------------------------------------------------------- payment
