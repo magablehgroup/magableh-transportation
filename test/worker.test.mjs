@@ -12,12 +12,11 @@ globalThis.caches = { default: {
 let squareOrder;
 globalThis.fetch = async (url, init = {}) => {
   url = String(url); calls.push({ url, init });
-  if (url.includes("places:searchText")) return Response.json({ places: [
-    { googleMapsUri: "https://maps.google.com/?cid=111", rating: 2, userRatingCount: 9, reviews: [] },
+  if (url.includes("/v1/places/ChIJB17IMAG47WQR3eIYIn4x8Xw")) return Response.json(
     { googleMapsUri: "https://maps.google.com/?cid=9003031547898028765", rating: 5, userRatingCount: 7, reviews: [
       { rating: 5, relativePublishTimeDescription: "a week ago", text: { text: "Great ride!" },
         authorAttribution: { displayName: "Jane D.", uri: "https://maps.google.com/u/1", photoUri: "https://lh3.example/p.png" } },
-      { rating: 5, relativePublishTimeDescription: "a month ago", authorAttribution: { displayName: "No Text" } }] }] });
+      { rating: 5, relativePublishTimeDescription: "a month ago", authorAttribution: { displayName: "No Text" } }] });
   if (url.includes("places:autocomplete")) return Response.json({ suggestions: [
     { placePrediction: { placeId: "ChIJLogan000", text: { text: "Logan International Airport, Boston, MA, USA" },
       structuredFormat: { mainText: { text: "Logan International Airport" }, secondaryText: { text: "Boston, MA, USA" } } } }] });
@@ -230,7 +229,7 @@ test("website bookings are marked as paid in the Google Form", async () => {
     /\(Paid online, booking MT-1234ABCD\)$/);
 });
 
-test("reviews come from our own Google listing only, and are cached", async () => {
+test("reviews come from our Google listing, and are cached", async () => {
   const get = () => worker.fetch(new Request("https://magablehtransportation.com/api/reviews"), env);
   const out = await (await get()).json();
   assert.equal(out.rating, 5);

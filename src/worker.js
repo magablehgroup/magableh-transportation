@@ -317,36 +317,32 @@ async function places(request, env) {
 
 // ---------------------------------------------------------------- reviews
 
-// The Google Business Profile, as in its Maps link (maps.google.com/?cid=...).
-const GOOGLE_CID = "9003031547898028765";
+// The Google Business Profile. The place ID encodes the same listing as its
+// Maps link (maps.google.com/?cid=9003031547898028765).
+const GOOGLE_PLACE_ID = "ChIJB17IMAG47WQR3eIYIn4x8Xw";
 const REVIEWS_CACHE_SECONDS = 6 * 60 * 60;
 
 /** Rating and up to 5 latest Google reviews, cached for 6 hours. */
 async function reviews(env) {
   const cache = typeof caches !== "undefined" ? caches.default : null;
-  const key = new Request("https://magablehtransportation.com/api/reviews?v=1");
+  const key = new Request("https://magablehtransportation.com/api/reviews?v=2");
   const hit = cache && (await cache.match(key));
   if (hit) return hit;
 
   let body = { reviews: [] };
   if (env.GOOGLE_MAPS_API_KEY) {
-    const res = await fetch("https://places.googleapis.com/v1/places:searchText", {
-      method: "POST",
+    const res = await fetch("https://places.googleapis.com/v1/places/" + GOOGLE_PLACE_ID, {
       headers: {
-        "content-type": "application/json",
         "X-Goog-Api-Key": env.GOOGLE_MAPS_API_KEY,
-        "X-Goog-FieldMask": "places.googleMapsUri,places.rating,places.userRatingCount,places.reviews",
+        "X-Goog-FieldMask": "googleMapsUri,rating,userRatingCount,reviews",
       },
-      body: JSON.stringify({
-        textQuery: "Magableh Transportation, Beverly, MA",
-        locationBias: { circle: { center: { latitude: 42.5584, longitude: -70.8800 }, radius: 50000 } },
-      }),
     });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) console.error("Reviews: " + JSON.stringify(data.error || data));
-    // Only our own listing, never another business with a similar name.
-    const place = (data.places || []).find((p) => String(p.googleMapsUri || "").includes("cid=" + GOOGLE_CID));
-    if (place) {
+    const place = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      console.error("Reviews: " + JSON.stringify(place.error || place));
+      body.problem = place.error?.status || String(res.status);
+    }
+    if (res.ok && place.rating) {
       body = {
         rating: place.rating || null,
         count: place.userRatingCount || 0,
