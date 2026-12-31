@@ -5308,3 +5308,89 @@ section,
   margin-top: 2rem;
   line-height: 2;
 }
+
+/* Booking form: trip tabs, step 1 bar, step 2 */
+.contact .contact-form-card .form-header {
+  margin-bottom: 18px;
+}
+
+.contact .trip-tabs {
+  display: flex;
+  width: max-content;
+  max-width: 100%;
+  margin: 0 auto 24px;
+  padding: 5px;
+  gap: 4px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--default-color), transparent 80%);
+  background: color-mix(in srgb, var(--surface-color), var(--background-color) 40%);
+}
+
+.contact .contact-form-card .trip-tabs label {
+  margin: 0;
+  cursor: pointer;
+}
+
+.contact .trip-tabs input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.contact .trip-tabs span {
+  display: block;
+  padding: 10px 22px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--default-color);
+  white-space: nowrap;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.contact .contact-form-card .trip-tabs label span {
+  color: var(--default-color);
+}
+
+.contact .trip-tabs input:checked + span {
+  background: var(--accent-color);
+  color: var(--contrast-color);
+}
+
+.contact .trip-tabs input:focus-visible + span {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 2px;
+}
+
+.contact .step-one {
+  align-items: flex-end;
+}
+
+.contact .contact-form-card .booking-form .next-btn {
+  height: 52px;
+  padding: 0 20px;
+}
+
+.contact .step-two {
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid color-mix(in srgb, var(--default-color), transparent 88%);
+}
+
+.contact .step-title {
+  font-size: 17px;
+  font-weight: 700;
+  margin: 0 0 14px;
+  color: var(--heading-color);
+}
+
+.contact .step-two .row + .step-title {
+  margin-top: 10px;
+}
+
+@media (max-width: 575px) {
+  .contact .trip-tabs span {
+    padding: 9px 14px;
+    font-size: 14px;
+  }
+}

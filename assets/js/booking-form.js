@@ -15,7 +15,7 @@ if (form) start();
 function start() {
   const field = (name) => form.elements[name];
   const value = (name) => field(name).value.trim();
-  const button = form.querySelector(".submit-btn");
+  const button = form.querySelector(".submit-btn:not(.next-btn)");
   const buttonText = button.querySelector("span");
   const error = form.querySelector(".booking-error");
   const intro = document.querySelector("#contact .form-header p");
@@ -26,6 +26,13 @@ function start() {
   const bookText = bookButton.querySelector("span");
   const quoteError = panel.querySelector(".quote-error");
   const ORDER_KEY = "magableh-order";
+  const stepTwo = form.querySelector("#step-two");
+  const nextButton = form.querySelector(".next-btn");
+
+  // Logan, JFK, LaGuardia, Newark, T.F. Green, Manchester, Hanscom and private jet terminals.
+  const AIRPORT =
+    /airport|terminal|\blogan\b|\b(BOS|JFK|LGA|EWR|PVD|MHT|BED|BVY|ORH|FBO)\b|la ?guardia|newark liberty|t\.? ?f\.? green|hanscom|jet ?(center|port)|signature (flight|aviation)|aviation/i;
+  const isAirport = (text) => AIRPORT.test(text || "");
 
   let features = { quotes: false, payments: false };
   let submitLabel = "Request Ride";
@@ -52,6 +59,12 @@ function start() {
 
   function refresh() {
     const equipment = value("equipment");
+    const roundTrip = value("trip") === "Round Trip";
+    // Flight number only for airport pickups (and the flight home on a round trip).
+    const flight =
+      isAirport(value("pickup_location")) ||
+      (roundTrip && isAirport(value("return_pickup") || value("dropoff_location")));
+    toggle("#flight-field", flight);
     toggle("#return-trip", value("trip") === "Round Trip");
     toggle("#hourly-hours", value("trip") === "Hourly");
     toggle("#bike-count", equipment === "Bicycle Rack");
@@ -67,6 +80,21 @@ function start() {
     field("return_date").min = value("pickup_date") || field("pickup_date").min;
     form.querySelector('label[for="rf-dropoff_location"]').textContent =
       value("trip") === "Hourly" ? "Final drop-off location" : "Drop-off location";
+  }
+
+  // Step 1 (where and when) is checked on its own before step 2 opens.
+  function openStepTwo() {
+    for (const el of form.querySelectorAll(".step-one input")) {
+      if (!el.reportValidity()) return;
+    }
+    const airport = isAirport(value("pickup_location")) || isAirport(value("dropoff_location"));
+    if (airport && !value("service_type")) field("service_type").value = "Airport Transportation";
+    stepTwo.hidden = false;
+    nextButton.parentElement.hidden = true;
+    button.hidden = false;
+    refresh();
+    stepTwo.scrollIntoView({ behavior: "smooth", block: "start" });
+    field("passengers").focus({ preventScroll: true });
   }
 
   function checkTimes() {
@@ -185,6 +213,7 @@ function start() {
     if (button.disabled) return;
     checkPhone();
     checkTimes();
+    if (stepTwo.hidden) return openStepTwo();
     if (!form.reportValidity()) return;
 
     error.hidden = true;
