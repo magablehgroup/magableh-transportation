@@ -5480,3 +5480,22 @@ section,
     width: 100%;
   }
 }
+
+/* Let address suggestions drop below the booking card instead of being cut off. */
+.contact .contact-form-card {
+  overflow: visible;
+}
+
+.contact .contact-form-card:before {
+  border-radius: 24px 24px 0 0;
+}
+
+.contact .places-list {
+  z-index: 50;
+}
+
+/* The top section must not cut off the suggestions either; it sits above the next section. */
+.hero.hero-booking {
+  overflow: visible;
+  z-index: 3;
+}
