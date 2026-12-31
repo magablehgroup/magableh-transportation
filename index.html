@@ -165,11 +165,24 @@
                   </div>
 
                   <form id="ride-form" class="booking-form" novalidate>
-                    <div class="trip-tabs" role="radiogroup" aria-label="Trip type">
-                      <label><input type="radio" name="trip" value="One-Way Trip" checked /><span>One way</span></label>
-                      <label><input type="radio" name="trip" value="Round Trip" /><span>Round trip</span></label>
-                      <label><input type="radio" name="trip" value="Hourly" /><span>By the hour</span></label>
+                    <div class="booking-toggles">
+                      <div class="trip-tabs" role="radiogroup" aria-label="Trip type">
+                        <label><input type="radio" name="trip" value="One-Way Trip" checked /><span>One way</span></label>
+                        <label><input type="radio" name="trip" value="Round Trip" /><span>Round trip</span></label>
+                        <label><input type="radio" name="trip" value="Hourly" /><span>By the hour</span></label>
+                      </div>
+                      <div class="trip-tabs" role="radiogroup" aria-label="Number of vehicles">
+                        <label title="Up to 6 passengers"><input type="radio" name="vehicles" value="1" checked /><span>1 SUV</span></label>
+                        <label title="Up to 12 passengers"><input type="radio" name="vehicles" value="2" /><span>2 SUVs</span></label>
+                      </div>
                     </div>
+                    <p class="vehicles-note" hidden>
+                      Two SUVs travel together, for up to 12 passengers. Need
+                      more than 2? Call or text
+                      <a href="tel:+13512012581">(351) 201-2581</a> or email
+                      <a href="mailto:bookings@magablehgroup.com">bookings@magablehgroup.com</a>
+                      and we will confirm availability.
+                    </p>
 
                     <div id="step-one" class="row g-3 step-one">
                       <div class="col-lg-3 col-md-6">
@@ -765,7 +778,7 @@
                   </div>
                   <div class="stats-item">
                     <h3>Up to 6</h3>
-                    <p>Passengers per Ride</p>
+                    <p>Passengers per SUV</p>
                   </div>
                 </div>
               </div>
@@ -1454,7 +1467,16 @@
                         <option>More than 20</option>
                       </select>
                     </div>
-                    <div class="col-12 mb-3">
+                    <div class="col-md-6 mb-3">
+                      <label for="bf-vehicles">SUVs needed at the same time</label>
+                      <select id="bf-vehicles" name="vehicles" class="form-control" required>
+                        <option value="">Choose one</option>
+                        <option>1 SUV</option>
+                        <option>2 SUVs</option>
+                        <option>More than 2 (we will confirm availability)</option>
+                      </select>
+                    </div>
+                    <div class="col-md-6 mb-3">
                       <label for="bf-invoice">Monthly invoicing?</label>
                       <select id="bf-invoice" name="invoice" class="form-control" required>
                         <option value="">Choose one</option>

@@ -250,3 +250,16 @@ test("a price needs only the trip, but booking still needs contact details", asy
   assert.equal(c.status, 400);
   assert.match((await c.json()).error, /name, phone and email/);
 });
+
+test("more than 2 SUVs can't be booked online", async () => {
+  const r = await post("/api/quote", { ...ride, vehicles: "3" });
+  assert.equal(r.status, 400);
+  assert.match((await r.json()).error, /up to 2 SUVs/);
+});
+
+test("two SUVs reach the Google Form with the drop-off, passengers capped at the form's 6", async () => {
+  const { googleFormAnswers } = await import("../assets/js/ride-answers.js");
+  const a = googleFormAnswers({ ...ride, vehicles: "2", passengers: "9" });
+  assert.match(a.get("entry.608917184"), /\(2 SUVs, 9 passengers\)$/);
+  assert.equal(a.get("entry.1145011044"), "6");
+});

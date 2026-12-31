@@ -30,9 +30,16 @@ if (form) {
     button.disabled = true;
     button.querySelector("span").textContent = "Sending…";
 
+    const answers = new FormData(form);
+    // The Google Form has no question for this, so it goes with the message.
+    const vehicles = String(answers.get("vehicles") || "").trim();
+    if (vehicles) {
+      const message = String(answers.get("message") || "").trim();
+      answers.set("message", "SUVs needed at the same time: " + vehicles + (message ? "\n\n" + message : ""));
+    }
     const data = new URLSearchParams();
     for (const [field, entry] of Object.entries(ENTRIES)) {
-      const value = String(new FormData(form).get(field) || "").trim();
+      const value = String(answers.get(field) || "").trim();
       if (value) data.append("entry." + entry, value);
     }
     try {

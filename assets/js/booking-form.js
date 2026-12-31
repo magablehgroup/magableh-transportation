@@ -68,6 +68,17 @@ function start() {
       isAirport(value("pickup_location")) ||
       (roundTrip && isAirport(value("return_pickup") || value("dropoff_location")));
     toggle("#flight-field", flight);
+    // Each SUV seats 6.
+    const two = value("vehicles") === "2";
+    form.querySelector(".vehicles-note").hidden = !two;
+    const seats = field("passengers");
+    const max = two ? 12 : 6;
+    if (seats.options.length - 1 !== max) {
+      const chosen = seats.value;
+      while (seats.options.length > 1) seats.remove(1);
+      for (let n = 1; n <= max; n++) seats.add(new Option(String(n), String(n)));
+      seats.value = Number(chosen) <= max ? chosen : "";
+    }
     toggle("#return-trip", value("trip") === "Round Trip");
     toggle("#hourly-hours", value("trip") === "Hourly");
     toggle("#bike-count", equipment === "Bicycle Rack");
@@ -109,6 +120,7 @@ function start() {
       : trip === "Round Trip" ? "Round trip" : "One way";
     const m = trip === "One-Way Trip" && String(q.lines[0]?.label || "").match(/\(([^)]*)\)$/);
     if (m) text += " · " + m[1];
+    if (value("vehicles") === "2") text += " · 2 SUVs";
     early.querySelector(".early-price-total").textContent = money(q.total);
     early.querySelector(".early-price-trip").textContent = text;
     early.querySelector(".early-price-book").hidden = !stepTwo.hidden;
@@ -236,7 +248,7 @@ function start() {
 
   form.addEventListener("input", (event) => {
     // A changed trip makes the price shown above out of date.
-    if (!early.hidden && (stepOne.contains(event.target) || event.target.name === "trip")) {
+    if (!early.hidden && (stepOne.contains(event.target) || ["trip", "vehicles"].includes(event.target.name))) {
       early.hidden = true;
       if (stepTwo.hidden) nextButton.parentElement.hidden = false;
     }

@@ -99,6 +99,12 @@ export function priceRide(legs, booking, prices = PRICES) {
   if (stops > 0)
     add(stops === 1 ? "Extra stop" : `Extra stops (${stops})`, stops * prices.extraStop, false);
 
+  // A second SUV makes the same trip: same fare, stops and fees.
+  if (String(booking.vehicles) === "2") {
+    const base = lines.reduce((sum, l) => sum + l.amount, 0);
+    lines.push({ label: "Second SUV, same trip", amount: base });
+  }
+
   const extra = prices.extras[booking.equipment];
   if (extra !== undefined) add(extraLabel(booking.equipment), extra, false);
 

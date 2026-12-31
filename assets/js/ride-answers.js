@@ -32,6 +32,9 @@ export function googleFormAnswers(ride) {
   // The Google Form has no questions for these, so they go with the drop-off.
   let dropoff = ride.dropoff_location;
   if (stops.length) dropoff += ` (Stops on the way: ${stops.join("; ")})`;
+  // Two SUVs: the form's passenger question only goes up to 6.
+  const twoSuvs = String(ride.vehicles) === "2";
+  if (twoSuvs) dropoff += ` (2 SUVs, ${ride.passengers || "?"} passengers)`;
   // Paid on the website: tells the Google Form automation not to ask for payment.
   if (ride.booking) dropoff += ` (Paid online, booking ${ride.booking})`;
 
@@ -57,7 +60,7 @@ export function googleFormAnswers(ride) {
   }
 
   pages.push(2);
-  add("1145011044", ride.passengers);
+  add("1145011044", twoSuvs && Number(ride.passengers) > 6 ? "6" : ride.passengers);
   add("1995468962", ride.bags);
   add("1169044446", ride.flight);
   if (hourly) add("417450197", ride.hours);

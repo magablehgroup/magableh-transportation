@@ -78,7 +78,7 @@ const FIELDS = [
   "pickup_date", "pickup_time", "return_date", "return_time", "return_pickup",
   "return_dropoff", "passengers", "service_type", "equipment", "other_request",
   "ski_count", "bike_count", "source", "stops", "stop_1", "stop_2", "stop_3",
-  "bags", "flight",
+  "bags", "flight", "vehicles",
   // Google place IDs of the addresses picked from the suggestions.
   ...ADDRESSES.map((f) => f + "_place"),
 ];
@@ -120,6 +120,9 @@ async function readRide(request, contact = true) {
     const h = Number(ride.hours);
     need(Number.isInteger(h) && h >= 1 && h <= 24, "Please choose how many hours you need.");
   }
+  need(["", "1", "2"].includes(ride.vehicles),
+    "Online booking is for up to 2 SUVs. For more, call or text (351) 201-2581 or email bookings@magablehgroup.com.");
+  ride.vehicles = ride.vehicles || "1";
   if (ride.bags) {
     const b = Number(ride.bags);
     need(Number.isInteger(b) && b >= 0 && b <= 12, "Please choose how many bags you have.");

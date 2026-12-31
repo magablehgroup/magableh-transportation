@@ -85,3 +85,12 @@ test("drive time is charged per minute, so traffic costs more", () => {
   assert.equal(rush.total, 18000);
   assert.match(rush.lines[0].label, /about 1 hr 10 min/);
 });
+
+test("two SUVs cost twice the trip, with extras charged once", () => {
+  const leg = { label: "Ride", from: "A", to: "B", miles: 20, minutes: 30, date: "2027-03-10", time: "12:00" };
+  const one = priceWith([leg], { trip: "One-Way Trip", stops: "1", equipment: "Child Car Seat" });
+  const two = priceWith([leg], { trip: "One-Way Trip", stops: "1", equipment: "Child Car Seat", vehicles: "2" });
+  const seat = one.lines.find((l) => /seat/i.test(l.label)).amount;
+  assert.equal(two.total - seat, 2 * (one.total - seat));
+  assert.ok(two.lines.some((l) => l.label === "Second SUV, same trip"));
+});
