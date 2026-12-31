@@ -171,7 +171,7 @@
                       <label><input type="radio" name="trip" value="Hourly" /><span>By the hour</span></label>
                     </div>
 
-                    <div class="row g-3 step-one">
+                    <div id="step-one" class="row g-3 step-one">
                       <div class="col-lg-3 col-md-6">
                         <label for="rf-pickup_location">Pickup location</label>
                         <input
@@ -218,12 +218,104 @@
                           required
                         />
                       </div>
-                      <div class="col-lg-2 col-md-4 step-next">
+                      <div id="hourly-hours" class="col-12" hidden>
+                        <div class="row g-3"><div class="col-lg-3 col-md-6">
+                          <label for="rf-hours">How many hours?</label>
+                          <select
+                            id="rf-hours"
+                            name="hours"
+                            class="form-control"
+                            required
+                          >
+                            <option value="">Choose one</option>
+                            <option value="3">3 hours (minimum)</option>
+                            <option value="4">4 hours</option>
+                            <option value="5">5 hours</option>
+                            <option value="6">6 hours</option>
+                            <option value="7">7 hours</option>
+                            <option value="8">8 hours</option>
+                            <option value="10">10 hours</option>
+                            <option value="12">12 hours</option>
+                          </select>
+                        </div></div>
+                      </div>
+                      <div id="return-trip" class="col-12" hidden>
+                        <div class="row g-3">
+                          <div class="col-lg-3 col-md-6">
+                            <label for="rf-return_date">Return date</label>
+                            <input
+                              type="date"
+                              id="rf-return_date"
+                              name="return_date"
+                              class="form-control"
+                              required
+                            />
+                          </div>
+                          <div class="col-lg-3 col-md-6">
+                            <label for="rf-return_time">Return pickup time</label>
+                            <input
+                              type="time"
+                              id="rf-return_time"
+                              name="return_time"
+                              class="form-control"
+                              required
+                            />
+                          </div>
+                          <div class="col-lg-3 col-md-6">
+                            <label for="rf-return_pickup"
+                              >Return pickup location
+                              <span>(optional)</span></label
+                            >
+                            <input
+                              type="text"
+                              id="rf-return_pickup"
+                              name="return_pickup"
+                              autocomplete="off"
+                              data-places
+                              class="form-control"
+                              placeholder="Same as drop-off location"
+                            />
+                          </div>
+                          <div class="col-lg-3 col-md-6">
+                            <label for="rf-return_dropoff"
+                              >Return drop-off location
+                              <span>(optional)</span></label
+                            >
+                            <input
+                              type="text"
+                              id="rf-return_dropoff"
+                              name="return_dropoff"
+                              autocomplete="off"
+                              data-places
+                              class="form-control"
+                              placeholder="Same as pickup location"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                      <div class="col-lg-2 col-md-4 ms-auto step-next">
                         <button type="submit" class="submit-btn next-btn">
                           <span>Continue</span>
                           <i class="bi bi-arrow-right" aria-hidden="true"></i>
                         </button>
                       </div>
+                    </div>
+
+                    <div id="early-price" class="early-price" tabindex="-1" hidden>
+                      <div class="early-price-main">
+                        <span class="early-price-label">Your price</span>
+                        <strong class="early-price-total"></strong>
+                        <span class="early-price-trip"></span>
+                      </div>
+                      <p class="early-price-note">
+                        No surge pricing and no hidden fees. Extra stops and
+                        car seats are added on the next step. Tolls and
+                        parking, if any, are billed at cost.
+                      </p>
+                      <button type="button" class="submit-btn early-price-book">
+                        <span>Book This Ride</span>
+                        <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                      </button>
                     </div>
 
                     <div id="step-two" class="step-two" hidden>
@@ -354,81 +446,6 @@
                           </div>
                         </div>
                       </div>
-                      <div id="hourly-hours" class="col-12" hidden>
-                        <div class="col-12 mb-3">
-                          <label for="rf-hours">How many hours?</label>
-                          <select
-                            id="rf-hours"
-                            name="hours"
-                            class="form-control"
-                            required
-                          >
-                            <option value="">Choose one</option>
-                            <option value="3">3 hours (minimum)</option>
-                            <option value="4">4 hours</option>
-                            <option value="5">5 hours</option>
-                            <option value="6">6 hours</option>
-                            <option value="7">7 hours</option>
-                            <option value="8">8 hours</option>
-                            <option value="10">10 hours</option>
-                            <option value="12">12 hours</option>
-                          </select>
-                        </div>
-                      </div>
-                      <div id="return-trip" class="col-12" hidden>
-                        <div class="row">
-                          <div class="col-md-6 mb-3">
-                            <label for="rf-return_date">Return date</label>
-                            <input
-                              type="date"
-                              id="rf-return_date"
-                              name="return_date"
-                              class="form-control"
-                              required
-                            />
-                          </div>
-                          <div class="col-md-6 mb-3">
-                            <label for="rf-return_time">Return pickup time</label>
-                            <input
-                              type="time"
-                              id="rf-return_time"
-                              name="return_time"
-                              class="form-control"
-                              required
-                            />
-                          </div>
-                          <div class="col-md-6 mb-3">
-                            <label for="rf-return_pickup"
-                              >Return pickup location
-                              <span>(optional)</span></label
-                            >
-                            <input
-                              type="text"
-                              id="rf-return_pickup"
-                              name="return_pickup"
-                              autocomplete="off"
-                              data-places
-                              class="form-control"
-                              placeholder="Same as drop-off location"
-                            />
-                          </div>
-                          <div class="col-md-6 mb-3">
-                            <label for="rf-return_dropoff"
-                              >Return drop-off location
-                              <span>(optional)</span></label
-                            >
-                            <input
-                              type="text"
-                              id="rf-return_dropoff"
-                              name="return_dropoff"
-                              autocomplete="off"
-                              data-places
-                              class="form-control"
-                              placeholder="Same as pickup location"
-                            />
-                          </div>
-                        </div>
-                      </div>
                       <div class="col-lg-8 col-md-6 mb-3">
                         <label for="rf-equipment"
                           >Special requests and travel equipment
@@ -550,7 +567,7 @@
                       <a href="tel:+13512012581">(351) 201-2581</a>.
                     </p>
 
-                    <button type="submit" class="submit-btn" hidden>
+                    <button type="submit" class="submit-btn final-btn" hidden>
                       <span>Request Ride</span>
                       <i class="bi bi-send-fill" aria-hidden="true"></i>
                     </button>

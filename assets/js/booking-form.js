@@ -15,7 +15,7 @@ if (form) start();
 function start() {
   const field = (name) => form.elements[name];
   const value = (name) => field(name).value.trim();
-  const button = form.querySelector(".submit-btn:not(.next-btn)");
+  const button = form.querySelector(".final-btn");
   const buttonText = button.querySelector("span");
   const error = form.querySelector(".booking-error");
   const intro = document.querySelector("#contact .form-header p");
@@ -26,8 +26,10 @@ function start() {
   const bookText = bookButton.querySelector("span");
   const quoteError = panel.querySelector(".quote-error");
   const ORDER_KEY = "magableh-order";
+  const stepOne = form.querySelector("#step-one");
   const stepTwo = form.querySelector("#step-two");
   const nextButton = form.querySelector(".next-btn");
+  const early = form.querySelector("#early-price");
 
   // Logan, JFK, LaGuardia, Newark, T.F. Green, Manchester, Hanscom and private jet terminals.
   const AIRPORT =
@@ -36,6 +38,7 @@ function start() {
 
   let features = { quotes: false, payments: false };
   let submitLabel = "Request Ride";
+  let nextLabel = "Continue";
 
   const money = (cents) =>
     cents === 0
@@ -82,20 +85,50 @@ function start() {
       value("trip") === "Hourly" ? "Final drop-off location" : "Drop-off location";
   }
 
-  // Step 1 (where and when) is checked on its own before step 2 opens.
-  function openStepTwo() {
-    for (const el of form.querySelectorAll(".step-one input")) {
+  // Step 1 (where and when) is checked on its own. With online prices on,
+  // the price shows first; the rest of the form opens with "Book This Ride".
+  async function finishStepOne() {
+    for (const el of stepOne.querySelectorAll("input, select")) {
       if (!el.reportValidity()) return;
     }
+    if (!features.quotes) return openStepTwo();
+    error.hidden = true;
+    busy(nextButton, "Calculating…", true);
+    try {
+      showEarlyPrice(await api("/api/quote", ride()));
+    } catch (e) {
+      error.textContent = e.message;
+      error.hidden = false;
+    }
+    busy(nextButton, nextLabel, false);
+  }
+
+  function showEarlyPrice(q) {
+    const trip = value("trip");
+    let text = trip === "Hourly" ? value("hours") + " hours with your chauffeur"
+      : trip === "Round Trip" ? "Round trip" : "One way";
+    const m = trip === "One-Way Trip" && String(q.lines[0]?.label || "").match(/\(([^)]*)\)$/);
+    if (m) text += " · " + m[1];
+    early.querySelector(".early-price-total").textContent = money(q.total);
+    early.querySelector(".early-price-trip").textContent = text;
+    early.querySelector(".early-price-book").hidden = !stepTwo.hidden;
+    nextButton.parentElement.hidden = true;
+    show(early);
+  }
+
+  function openStepTwo() {
     const airport = isAirport(value("pickup_location")) || isAirport(value("dropoff_location"));
     if (airport && !value("service_type")) field("service_type").value = "Airport Transportation";
     stepTwo.hidden = false;
     nextButton.parentElement.hidden = true;
+    early.querySelector(".early-price-book").hidden = true;
     button.hidden = false;
     refresh();
     stepTwo.scrollIntoView({ behavior: "smooth", block: "start" });
     field("passengers").focus({ preventScroll: true });
   }
+
+  early.querySelector(".early-price-book").addEventListener("click", openStepTwo);
 
   function checkTimes() {
     const pickup = new Date(value("pickup_date") + "T" + value("pickup_time"));
@@ -201,7 +234,12 @@ function start() {
     show(panel);
   }
 
-  form.addEventListener("input", () => {
+  form.addEventListener("input", (event) => {
+    // A changed trip makes the price shown above out of date.
+    if (!early.hidden && (stepOne.contains(event.target) || event.target.name === "trip")) {
+      early.hidden = true;
+      if (stepTwo.hidden) nextButton.parentElement.hidden = false;
+    }
     refresh();
     checkPhone();
     checkTimes();
@@ -213,7 +251,7 @@ function start() {
     if (button.disabled) return;
     checkPhone();
     checkTimes();
-    if (stepTwo.hidden) return openStepTwo();
+    if (stepTwo.hidden) return finishStepOne();
     if (!form.reportValidity()) return;
 
     error.hidden = true;
@@ -298,11 +336,11 @@ function start() {
       if (f.quotes) {
         addressSuggestions(form);
         refresh(); // hide the new place fields of hidden questions
-        submitLabel = "See My Price";
+        submitLabel = f.payments ? "Review & Pay" : "Review & Book";
         buttonText.textContent = submitLabel;
-        intro.textContent =
-          "Fill in your trip details to see your price instantly" +
-          (f.payments ? ", then book and pay securely online." : ".");
+        nextLabel = "See Prices";
+        nextButton.querySelector("span").textContent = nextLabel;
+        intro.textContent = "Enter your trip to see your price instantly. No account needed.";
       }
     })
     .catch(() => {})

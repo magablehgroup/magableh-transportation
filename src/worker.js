@@ -31,7 +31,7 @@ export default {
     try {
       const route = `${request.method} ${url.pathname}`;
       if (route === "GET /api/config") return json(config(env));
-      if (route === "POST /api/quote") return json(await quote(await readRide(request), env));
+      if (route === "POST /api/quote") return json(await quote(await readRide(request, false), env));
       if (route === "POST /api/checkout") return json(await checkout(await readRide(request), env, url));
       if (route === "POST /api/places") return json(await places(request, env));
       if (route === "POST /api/confirm") return json(await confirm(await request.json(), env));
@@ -87,7 +87,8 @@ const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const NOTICE_HOURS = 3;
 const TIME = /^\d{2}:\d{2}$/;
 
-async function readRide(request) {
+/** contact: false for a price only; booking and payment need name, phone and email. */
+async function readRide(request, contact = true) {
   let body;
   try {
     body = await request.json();
@@ -100,7 +101,7 @@ async function readRide(request) {
   const need = (ok, message) => {
     if (!ok) throw new Problem(message);
   };
-  need(ride.name && ride.phone && ride.email, "Please fill in your name, phone and email.");
+  if (contact) need(ride.name && ride.phone && ride.email, "Please fill in your name, phone and email.");
   need(ride.pickup_location && ride.dropoff_location, "Please fill in the pickup and drop-off locations.");
   need(["One-Way Trip", "Round Trip", "Hourly"].includes(ride.trip), "Please choose a trip type.");
   need(DATE.test(ride.pickup_date) && TIME.test(ride.pickup_time), "Please choose a pickup date and time.");

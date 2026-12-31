@@ -5419,3 +5419,64 @@ section,
     display: none;
   }
 }
+
+/* Price shown after step 1 */
+.contact .early-price {
+  margin-top: 22px;
+  padding: 20px 24px;
+  border-radius: 18px;
+  border: 1px solid color-mix(in srgb, var(--accent-color), transparent 55%);
+  background: color-mix(in srgb, var(--accent-color), transparent 90%);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 28px;
+}
+
+.contact .early-price:focus {
+  outline: none;
+}
+
+.contact .early-price-main {
+  display: flex;
+  flex-direction: column;
+}
+
+.contact .early-price-label {
+  font-size: 13px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--default-color), transparent 30%);
+}
+
+.contact .early-price-total {
+  font-size: 34px;
+  line-height: 1.1;
+  font-weight: 700;
+  color: var(--heading-color);
+}
+
+.contact .early-price-trip {
+  font-size: 14px;
+  color: color-mix(in srgb, var(--default-color), transparent 20%);
+}
+
+.contact .early-price-note {
+  flex: 1 1 260px;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: color-mix(in srgb, var(--default-color), transparent 25%);
+}
+
+.contact .contact-form-card .early-price .early-price-book {
+  width: auto;
+  height: 52px;
+  padding: 0 28px;
+}
+
+@media (max-width: 767px) {
+  .contact .contact-form-card .early-price .early-price-book {
+    width: 100%;
+  }
+}

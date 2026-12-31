@@ -240,3 +240,13 @@ test("reviews come from our Google listing, and are cached", async () => {
   await get();
   assert.equal(calls.length, 0);
 });
+
+test("a price needs only the trip, but booking still needs contact details", async () => {
+  const trip = { ...ride, name: "", phone: "", email: "" };
+  const q = await post("/api/quote", trip);
+  assert.equal(q.status, 200);
+  assert.ok((await q.json()).total > 0);
+  const c = await post("/api/checkout", trip);
+  assert.equal(c.status, 400);
+  assert.match((await c.json()).error, /name, phone and email/);
+});
