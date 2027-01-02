@@ -378,28 +378,7 @@
                         />
                         <small class="form-hint">So we can track your flight and wait if it is late.</small>
                       </div>
-                      <div class="col-lg-4 col-md-6 mb-3">
-                        <label for="rf-service_type">Service type</label>
-                        <select
-                          id="rf-service_type"
-                          name="service_type"
-                          class="form-control"
-                          required
-                        >
-                          <option value="">Choose one</option>
-                          <option value="Airport Transportation">
-                            Airport Transportation
-                          </option>
-                          <option value="Private Chauffeur">
-                            Private Chauffeur
-                          </option>
-                          <option value="Luxury SUV Transportation">
-                            Luxury SUV Transportation
-                          </option>
-                          <option value="Business Travel">Business Travel</option>
-                          <option value="Special Event">Special Event</option>
-                        </select>
-                      </div>
+                      <input type="hidden" id="rf-service_type" name="service_type" value="">
                       <div class="col-lg-4 col-md-6 mb-3">
                         <label for="rf-stops"
                           >Extra stops on the way

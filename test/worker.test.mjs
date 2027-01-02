@@ -268,8 +268,10 @@ test("two SUVs reach the Google Form with the drop-off, passengers capped at the
 test("form answers list only the Google Form pages that apply", async () => {
   const { googleFormAnswers } = await import("../assets/js/ride-answers.js");
   const pages = (r) => googleFormAnswers({ ...ride, ...r }).get("pageHistory");
-  assert.equal(pages({ trip: "One-Way Trip", flight: "", equipment: "" }), "0,3,5");
-  assert.equal(pages({ trip: "One-Way Trip", flight: "B6 1234", equipment: "Bicycle Rack", bike_count: "2" }), "0,3,4,5,6");
-  assert.equal(pages({ trip: "Round Trip", return_date: "2027-02-01", return_time: "10:00", flight: "" }), "0,1,3,5");
-  assert.equal(pages({ trip: "Hourly", hours: "4", flight: "", equipment: "Ski & Snowboard Rack", ski_count: "2" }), "0,2,3,5,7");
+  assert.equal(pages({ trip: "One-Way Trip", flight: "", equipment: "", service_type: "" }), "0,4");
+  assert.equal(pages({ trip: "One-Way Trip", flight: "B6 1234", service_type: "Airport Transportation",
+    equipment: "Bicycle Rack", bike_count: "2" }), "0,3,4,5,6");
+  assert.equal(pages({ trip: "Round Trip", return_date: "2027-02-01", return_time: "10:00", flight: "", service_type: "" }), "0,1,4");
+  assert.equal(pages({ trip: "Hourly", hours: "4", flight: "", service_type: "",
+    equipment: "Ski & Snowboard Rack", ski_count: "2" }), "0,2,4,7");
 });

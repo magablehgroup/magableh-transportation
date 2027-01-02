@@ -134,7 +134,9 @@ function start() {
 
   function openStepTwo() {
     const airport = isAirport(value("pickup_location")) || isAirport(value("dropoff_location"));
-    if (airport && !value("service_type")) field("service_type").value = "Airport Transportation";
+    // Not asked: worked out from the trip, for our records.
+    field("service_type").value = airport ? "Airport Transportation"
+      : value("trip") === "Hourly" ? "Private Chauffeur" : "Luxury SUV Transportation";
     stepTwo.hidden = false;
     nextButton.parentElement.hidden = true;
     early.querySelector(".early-price-book").hidden = true;

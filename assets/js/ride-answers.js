@@ -39,8 +39,8 @@ export function googleFormAnswers(ride) {
   if (ride.booking) dropoff += ` (Paid online, booking ${ride.booking})`;
 
   // Google Forms only keeps answers from the pages listed in pageHistory.
-  // Pages: 0 main, 1 return trip, 2 hourly, 3 trip details, 4 airport pickup,
-  // 5 special requests, 6 bikes, 7 skis.
+  // Pages: 0 main, 1 return trip, 2 hourly, 3 airport pickup, 4 trip details,
+  // 5 service type (no longer shown on the form), 6 bikes, 7 skis.
   const pages = [0];
 
   add("627098971", ride.name);
@@ -66,17 +66,15 @@ export function googleFormAnswers(ride) {
     add("417450197", ride.hours);
   }
 
-  pages.push(3);
-  add("1145011044", twoSuvs && Number(ride.passengers) > 6 ? "6" : ride.passengers);
-  // The form lists 0 to 6 bags; more come with two SUVs, in the drop-off.
-  add("1995468962", twoSuvs && Number(ride.bags) > 6 ? "6" : ride.bags);
-  add("1599227782", ride.service_type);
   if (ride.flight) {
-    pages.push(4);
+    pages.push(3);
     add("1169044446", ride.flight);
   }
 
-  pages.push(5);
+  pages.push(4);
+  add("1145011044", twoSuvs && Number(ride.passengers) > 6 ? "6" : ride.passengers);
+  // The form lists 0 to 6 bags; more come with two SUVs, in the drop-off.
+  add("1995468962", twoSuvs && Number(ride.bags) > 6 ? "6" : ride.bags);
 
   const equipment = ride.equipment;
   if (equipment === "other") {
@@ -86,6 +84,10 @@ export function googleFormAnswers(ride) {
     add("586203970", equipment);
   }
 
+  if (ride.service_type) {
+    pages.push(5);
+    add("1599227782", ride.service_type);
+  }
   if (equipment === "Bicycle Rack") {
     pages.push(6);
     add("2026733506", ride.bike_count);
