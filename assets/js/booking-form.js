@@ -71,14 +71,18 @@ function start() {
     // Each SUV seats 6.
     const two = value("vehicles") === "2";
     form.querySelector(".vehicles-note").hidden = !two;
-    const seats = field("passengers");
+    // Passengers and bags: up to 6 with one SUV, up to 12 with two.
     const max = two ? 12 : 6;
-    if (seats.options.length - 1 !== max) {
-      const chosen = seats.value;
-      while (seats.options.length > 1) seats.remove(1);
-      for (let n = 1; n <= max; n++) seats.add(new Option(String(n), String(n)));
-      seats.value = Number(chosen) <= max ? chosen : "";
-    }
+    const limit = (select, first) => {
+      const count = max - first + 1;
+      if (select.options.length - 1 === count) return;
+      const chosen = select.value;
+      while (select.options.length > 1) select.remove(1);
+      for (let n = first; n <= max; n++) select.add(new Option(String(n), String(n)));
+      select.value = chosen !== "" && Number(chosen) <= max ? chosen : "";
+    };
+    limit(field("passengers"), 1);
+    limit(field("bags"), 0);
     toggle("#return-trip", value("trip") === "Round Trip");
     toggle("#hourly-hours", value("trip") === "Hourly");
     toggle("#bike-count", equipment === "Bicycle Rack");

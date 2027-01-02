@@ -259,7 +259,17 @@ test("more than 2 SUVs can't be booked online", async () => {
 
 test("two SUVs reach the Google Form with the drop-off, passengers capped at the form's 6", async () => {
   const { googleFormAnswers } = await import("../assets/js/ride-answers.js");
-  const a = googleFormAnswers({ ...ride, vehicles: "2", passengers: "9" });
-  assert.match(a.get("entry.608917184"), /\(2 SUVs, 9 passengers\)$/);
+  const a = googleFormAnswers({ ...ride, vehicles: "2", passengers: "9", bags: "8" });
+  assert.match(a.get("entry.608917184"), /\(2 SUVs, 9 passengers, 8 bags\)$/);
   assert.equal(a.get("entry.1145011044"), "6");
+  assert.equal(a.get("entry.1995468962"), "6");
+});
+
+test("form answers list only the Google Form pages that apply", async () => {
+  const { googleFormAnswers } = await import("../assets/js/ride-answers.js");
+  const pages = (r) => googleFormAnswers({ ...ride, ...r }).get("pageHistory");
+  assert.equal(pages({ trip: "One-Way Trip", flight: "", equipment: "" }), "0,3,5");
+  assert.equal(pages({ trip: "One-Way Trip", flight: "B6 1234", equipment: "Bicycle Rack", bike_count: "2" }), "0,3,4,5,6");
+  assert.equal(pages({ trip: "Round Trip", return_date: "2027-02-01", return_time: "10:00", flight: "" }), "0,1,3,5");
+  assert.equal(pages({ trip: "Hourly", hours: "4", flight: "", equipment: "Ski & Snowboard Rack", ski_count: "2" }), "0,2,3,5,7");
 });
